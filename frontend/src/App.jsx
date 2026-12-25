@@ -1,16 +1,20 @@
 import { useEffect, useState } from 'react'
 import './App.css'
 
+const dummyStoneImages = [
+  'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=85',
+  'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1200&q=85',
+  'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1200&q=85',
+  'https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=1200&q=85',
+]
+
 const collections = [
-  {
-    name: 'Dholpur Stone',
-    type: 'Stone',
-    enquiryCategory: 'Dholpur sandstone',
-    detail: 'A warm, enduring foundation for considered spaces.',
-    image: '/images/red-stone-waterfront.jpg',
-    imageAlt: 'Red sandstone pavilions and stone paving beside a waterfront',
-    tag: 'Natural character',
-  },
+  ...[
+    ['Agra Red Sandstone', 'Shades of warm Agra red, suited to timeless architectural spaces.', 'Natural red tones'],
+    ['Dholpur Beige Sandstone', 'Soft beige hues that bring a calm, understated warmth.', 'Warm beige tones'],
+    ['Bansi Pink Sandstone', 'Gentle pink shades with a distinctive natural character.', 'Soft pink tones'],
+    ['Dholpur Pink Sandstone', 'A classic Dholpur pink palette for expressive indoor and outdoor spaces.', 'Dholpur pink'],
+  ].map(([name, detail, tag], index) => ({ name, type: 'Stone', enquiryCategory: name, detail, image: dummyStoneImages[index], imageAlt: `${name} placeholder stone photograph`, tag })),
   {
     name: 'Stone Jali',
     type: 'Jali',
@@ -38,9 +42,43 @@ const collections = [
     imageAlt: 'Intricately carved sandstone ceiling and pillar',
     tag: 'The finer details',
   },
+  {
+    name: 'Embossed Wall Tile',
+    type: 'CNC Products',
+    enquiryCategory: 'CNC Products - Embossed Wall Tile',
+    detail: 'CNC-carved embossed sandstone tiles with raised patterns and dimensional detail for feature walls.',
+    image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=85',
+    imageAlt: 'Embossed decorative wall tile placeholder photograph',
+    tag: 'CNC carved detail',
+  },
 ]
 
-const filters = ['All collections', 'Stone', 'Jali', 'Mehrab', 'Details']
+const filters = ['All collections', 'Stone', 'Jali', 'Mehrab', 'Details', 'CNC Products']
+
+const stoneProducts = [
+  { name: 'Agra Red Sandstone', colour: 'Shades of Agra red', availability: 'Tiles, Slabs, Blocks, Cobbles', edges: 'Both hand chiseled and machine cut (sawn)', tileSize: '27×27, 56×42, 56×27.5, 56×56, 56×84, 29×29, 29×60, 60×60, 60×45, 60×90; cut-to-size tiles', thickness: '15–22 mm (natural); 18, 20, 22 mm (calibrated)', slabSize: 'Cut-to-size slabs up to 200 cm length and 60 cm width', image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=85', finishes: ['Natural', 'Honed', 'Shot Blast', 'Slabs', 'Cut Sizes'] },
+  { name: 'Dholpur Beige Sandstone', colour: 'Warm beige and soft earthy tones', availability: 'Tiles, Slabs, Blocks, Cobbles', edges: 'Hand chiseled and machine cut (sawn)', tileSize: 'Standard and custom sizes available', thickness: 'Natural and calibrated thickness options', slabSize: 'Cut-to-size slabs available on request', image: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1200&q=85', finishes: ['Natural', 'Honed', 'Shot Blast', 'Slabs', 'Cut Sizes'] },
+  { name: 'Bansi Pink Sandstone', colour: 'Soft, warm shades of pink', availability: 'Tiles, Slabs, Blocks, Cobbles', edges: 'Hand chiseled and machine cut (sawn)', tileSize: 'Standard and custom sizes available', thickness: 'Natural and calibrated thickness options', slabSize: 'Cut-to-size slabs available on request', image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1200&q=85', finishes: ['Natural', 'Honed', 'Shot Blast', 'Slabs', 'Cut Sizes'] },
+  { name: 'Dholpur Pink Sandstone', colour: 'Natural shades of Dholpur pink', availability: 'Tiles, Slabs, Blocks, Cobbles', edges: 'Hand chiseled and machine cut (sawn)', tileSize: 'Standard and custom sizes available', thickness: 'Natural and calibrated thickness options', slabSize: 'Cut-to-size slabs available on request', image: 'https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=1200&q=85', finishes: ['Natural', 'Honed', 'Shot Blast', 'Slabs', 'Cut Sizes'] },
+]
+const craftGalleries = {
+  Jali: [
+    { name: 'Stone Jali Screens', detail: 'Decorative carved screens that filter daylight while adding privacy and traditional character.', image: 'https://images.unsplash.com/photo-1600210492486-724fe5c67fb0?w=1200&q=85' },
+    { name: 'Geometric Jali', detail: 'Pattern-led stone screens for facades, courtyards and interior partitions.', image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=85' },
+    { name: 'Custom Carved Jali', detail: 'Made-to-order patterns, dimensions and detailing for architectural projects.', image: 'https://images.unsplash.com/photo-1600566753190-17f0baa2a6c3?w=1200&q=85' },
+  ],
+  'CNC Products': [
+    { name: 'Embossed Wall Tile', detail: 'Raised CNC-carved patterns bring depth, texture and a distinctive architectural finish to feature walls.', image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=85' },
+    { name: 'Geometric Embossed Tile', detail: 'Precision-cut geometric relief patterns for contemporary and traditional wall applications.', image: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1200&q=85' },
+    { name: 'Custom CNC Wall Panel', detail: 'Custom patterns and dimensions crafted to complement your project and design vision.', image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1200&q=85' },
+  ],
+  Mehrab: [
+    { name: 'Carved Door Mehrab', detail: 'Distinctive stone door surrounds with graceful arches and handcrafted details.', image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1200&q=85' },
+    { name: 'Architectural Arch', detail: 'A timeless entrance feature designed to complement traditional and contemporary spaces.', image: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1200&q=85' },
+    { name: 'Custom Door Frame', detail: 'Made-to-measure stone frames with optional carved motifs and detailing.', image: 'https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=1200&q=85' },
+  ],
+}
+
 
 const stoneApplications = [
   {
@@ -167,6 +205,9 @@ function App() {
   const [formMessage, setFormMessage] = useState('')
   const [selectedInterest, setSelectedInterest] = useState('Not sure yet')
   const [selectedProductName, setSelectedProductName] = useState('')
+  const [selectedCollection, setSelectedCollection] = useState(null)
+  const [zoomImage, setZoomImage] = useState(null)
+  const [activeFinish, setActiveFinish] = useState('Natural')
   useEffect(() => {
     if (!enquiryOpen) return undefined
     const handleKeyDown = (event) => {
@@ -215,6 +256,8 @@ function App() {
     setEnquiryOpen(true)
   }
 
+  function openCollection(item) { setSelectedCollection(item); setActiveFinish('Natural'); window.scrollTo({ top: 0, behavior: 'smooth' }) }
+
   function closeMenu() {
     setMenuOpen(false)
   }
@@ -255,6 +298,31 @@ function App() {
       </header>
 
       <main>
+        {selectedCollection ? (
+          <section className="catalogue-page stone-grain" aria-label={`${selectedCollection.name} details`}>
+            <div className="catalogue-page-inner">
+              <button className="catalogue-back" type="button" onClick={() => { setSelectedCollection(null); setZoomImage(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>← Back to all collections</button>
+              {selectedCollection.type === 'Stone' ? (() => {
+                const stone = stoneProducts.find((item) => item.name === selectedCollection.name) || stoneProducts[0]
+                return <>
+                  <div className="catalogue-modal-heading"><p className="eyebrow"><span /> NATURAL SANDSTONE COLLECTION</p><h2>{stone.name}</h2><p>Explore the natural character, available finishes and specifications of this stone.</p></div>
+                  <div className="stone-detail-layout">
+                    <button className="stone-detail-main-image" type="button" onClick={() => setZoomImage(stone.image)}><img src={stone.image} alt={`${stone.name} placeholder photograph`} /><span>Click to enlarge ↗</span></button>
+                    <div className="stone-specifications"><h3>Specifications</h3><dl>
+                      {[['COLOUR', stone.colour], ['AVAILABILITY', stone.availability], ['EDGES', stone.edges], ['TILE SIZE (cms)', stone.tileSize], ['THICKNESS', stone.thickness], ['SLAB SIZE (cms)', stone.slabSize]].map(([label, value]) => <div className="spec-row" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
+                    </dl></div>
+                  </div>
+                  <div className="finish-gallery"><div className="finish-heading"><h3>Surfaces & formats</h3><p>Choose a finish to explore the available look.</p></div><div className="finish-tabs">{stone.finishes.map((finish) => <button type="button" className={activeFinish === finish ? 'active' : ''} key={finish} onClick={() => setActiveFinish(finish)}>{finish}</button>)}</div><div className="finish-image-grid">{[0,1,2].map((n) => <button type="button" key={n} onClick={() => setZoomImage(`https://images.unsplash.com/photo-${['1600607687939-ce8a6c25118c','1600566753086-00f18fb6b3ea','1600607687920-4e2a09cf159d'][n]}?w=1600&q=90`)}><img src={`https://images.unsplash.com/photo-${['1600607687939-ce8a6c25118c','1600566753086-00f18fb6b3ea','1600607687920-4e2a09cf159d'][n]}?w=700&q=80`} alt={`${stone.name} ${activeFinish} placeholder ${n+1}`} /><span>{activeFinish} · View larger</span></button>)}</div></div>
+                </>
+              })() : <>
+                <div className="catalogue-modal-heading"><p className="eyebrow"><span /> HANDCRAFTED ARCHITECTURAL DETAILS</p><h2>{selectedCollection.name}</h2><p>{selectedCollection.detail}</p></div>
+                <div className="craft-gallery-grid">{(craftGalleries[selectedCollection.type] || [{name:selectedCollection.name,detail:selectedCollection.detail,image:selectedCollection.image}]).map((craft) => <article key={craft.name}><button type="button" onClick={() => setZoomImage(craft.image)}><img src={craft.image} alt={`${craft.name} placeholder photograph`} /><span>Click to zoom ↗</span></button><h3>{craft.name}</h3><p>{craft.detail}</p></article>)}</div>
+              </>}
+              <div className="catalogue-modal-actions"><button className="button button-gold" type="button" onClick={() => selectCollectionForEnquiry(selectedCollection)}>Enquire about this product <ArrowIcon /></button></div>
+            </div>
+          </section>
+        ) : (
+          <>
         <section className="hero-section" id="home">
           <div className="hero-copy">
             <p className="eyebrow"><span /> THE SOUL OF STONE</p>
@@ -287,12 +355,9 @@ function App() {
           <div className="section-heading">
             <div>
               <p className="eyebrow"><span /> THE COLLECTION</p>
-              <h2>Stone, in all<br /><em>its expressions.</em></h2>
+              <h2>Stone, in all <em>its expressions.</em></h2>
             </div>
-            <p className="section-intro">
-              From the quiet beauty of natural sandstone to intricate carved
-              forms, discover pieces made to bring warmth and character home.
-            </p>
+          
           </div>
           <div className="collection-toolbar">
             <span>EXPLORE BY COLLECTION</span>
@@ -317,7 +382,7 @@ function App() {
                   className="collection-image"
                   href="#enquire"
                   aria-label={`Enquire about ${item.name}`}
-                  onClick={(event) => { event.preventDefault(); selectCollectionForEnquiry(item) }}
+                  onClick={(event) => { event.preventDefault(); openCollection(item) }}
                 >
                   <img src={item.image} alt={item.imageAlt} loading="lazy" />
                   <span className="card-arrow"><ArrowIcon diagonal /></span>
@@ -332,7 +397,7 @@ function App() {
                     href="#enquire"
                     className="card-link"
                     aria-label={`Ask about ${item.name}`}
-                    onClick={(event) => { event.preventDefault(); selectCollectionForEnquiry(item) }}
+                    onClick={(event) => { event.preventDefault(); openCollection(item) }}
                   >
                     <ArrowIcon diagonal />
                   </a>
@@ -356,39 +421,25 @@ function App() {
             <p className="eyebrow"><span /> ABOUT US</p>
             <h2>Dholpur sandstone.<br /><em>Crafted for architecture.</em></h2>
             <p className="story-body">
-              Shri Sai Baba Stone Industries is a Dholpur sandstone manufacturer and supplier in India. Since 2010, we have brought the natural warmth and character of Indian sandstone to residential, commercial and architectural projects. Our range includes Dholpur Beige, Dholpur Pink, Agra Red and White Mint, alongside stone jali, door mehrabs and made-to-order architectural details.
+              Shri Sai Baba Stone Industries is a Dholpur sandstone manufacturer and supplier in India. Since 1995, we have brought the natural warmth and character of Indian sandstone to residential, commercial and architectural projects. Our range includes Dholpur Beige, Dholpur Pink, Agra Red, Bansi Pink and White Mint, alongside stone jali, door mehrabs, 3D wall tile and made-to-order architectural details.
             </p>
-            <p className="story-body story-body-secondary">
-              With dedicated stone-processing facilities and a focus on careful material selection, finishing and workmanship, we help turn design requirements into stone products suited to each project.
-            </p>
-            <div className="story-strengths">
-              <p><span>01</span><strong>Client-focused, quality-driven</strong></p>
-              <p><span>02</span><strong>Practical, cost-conscious project support</strong></p>
-              <p><span>03</span><strong>Consistent attention to finish and detail</strong></p>
-            </div>
+       
             <div className="story-subcontractor">
               <span className="story-subcontractor-label">FOR BUILDERS &amp; SUBCONTRACTORS</span>
               <p>We support contractors, builders and project teams with stone material supply, custom sizes and finishes, fabrication coordination and planned dispatches. Share your drawings, BOQ or site requirements to discuss a suitable supply or subcontract scope.</p>
             </div>
-            <a className="text-link story-link" href="#applications">
-              Explore stone applications <ArrowIcon />
-            </a>
-            <div className="story-signature">
-              <span className="signature-mark">SSB</span>
-              <span>Shri Sai Baba<br />Stone Industries</span>
-            </div>
+           
+           
           </div>
         </section>
 
         <section className="craft-section stone-grain" id="applications">
           <div className="craft-top">
             <div>
-              <p className="eyebrow"><span /> STONE FOR YOUR SPACE</p>
-              <h2>A natural fit for<br /><em>every space.</em></h2>
+              <p className="eyebrow"><span /> STONE FOR YOUR SPACE </p>
+              <h2>A natural fit for <em>every space.</em></h2>
             </div>
-            <p>
-              From elegant interiors to enduring outdoor spaces, Dholpur stone brings natural texture, warmth and character to every project.
-            </p>
+
           </div>
           <div className="stone-use-grid">
             {stoneApplications.map((application) => (
@@ -410,16 +461,15 @@ function App() {
             <div className="infrastructure-heading">
               <div>
                 <p className="eyebrow"><span /> OUR INFRASTRUCTURE</p>
-                <h2>Built for precision.<br /><em>Powered by people.</em></h2>
+                <h2>Built for precision. <em>Powered by people.</em></h2>
               </div>
-              <p>Explore the machinery, skilled teams and material facilities that support our stone manufacturing process.</p>
+              {/* <p>Explore the machinery, skilled teams and material facilities that support our stone manufacturing process.</p> */}
             </div>
             <div className="infrastructure-grid">
               {infrastructureUnits.map((unit, index) => (
                 <article className="infrastructure-card" key={unit.name}>
                   <div className="infrastructure-image-wrap">
                     <img src={unit.image} alt={unit.imageAlt} loading="lazy" />
-                    <span className="infrastructure-index">0{index + 1}</span>
                   </div>
                   <div className="infrastructure-card-copy">
                     <h3>{unit.name}</h3>
@@ -436,94 +486,117 @@ function App() {
             <div className="stats-heading">
               <p className="eyebrow"><span /> OUR JOURNEY IN NUMBERS</p>
               <h2>Experience you can trust.<br /><em>Strength you can count on.</em></h2>
-              {/* <p>Built on years of stone craftsmanship, lasting client relationships and a dedicated team in Dholpur.</p> */}
             </div>
 
             <div className="stats-grid">
               <article className="stat-card stat-card-featured">
-                <span className="stat-number">25<span>+</span></span>
+                <span className="stat-number">15<span>+</span></span>
                 <span className="stat-label">Years of experience</span>
-  
+                <span className="stat-detail">Established in 2010</span>
               </article>
               <article className="stat-card">
-                <span className="stat-number">200<span>+</span></span>
+                <span className="stat-number">XX<span>+</span></span>
                 <span className="stat-label">Clients served</span>
-              
+                <span className="stat-detail">Across projects and locations</span>
               </article>
               <article className="stat-card">
-                <span className="stat-number">98<span>%</span></span>
+                <span className="stat-number">XX<span>%</span></span>
                 <span className="stat-label">Client satisfaction</span>
-              
+                <span className="stat-detail">Replace with verified rate</span>
               </article>
               <article className="stat-card">
-                <span className="stat-number">250<span>+TON</span></span>
-                <span className="stat-label">Monthly Production</span>
-     
+                <span className="stat-number">XX<span>+</span></span>
+                <span className="stat-label">Production</span>
+                <span className="stat-detail">Add capacity and unit</span>
               </article>
               <article className="stat-card">
-                <span className="stat-number">50<span>+</span></span>
+                <span className="stat-number">XX<span>+</span></span>
                 <span className="stat-label">Skilled workforce</span>
-    
+                <span className="stat-detail">Craftsmanship in every detail</span>
               </article>
             </div>
           </div>
         </section>
+          </>
+        )}
       </main>
 
       <footer className="site-footer stone-grain" id="contact">
-        <div className="footer-topline" />
+        <div className="footer-inner">
+          <div className="footer-main">
+            <div className="footer-location-group">
+              <div className="footer-locations">
+                <div className="footer-location-card">
+                  <span className="location-type">HEAD OFFICE</span>
+                  <h3>Shri Sai Baba Stone Industries</h3>
+                  <p>Nadanpur Mod, Baseri, Dholpur, Rajasthan - 328022, India</p>
+                  <a href="https://www.google.com/maps/place/Shri+Sai+Baba+Stone+Industries/@26.7209298,77.5475214,17z/" target="_blank" rel="noreferrer">VIEW ON GOOGLE MAPS ↗</a>
+                </div>
+                <div className="footer-location-card">
+                  <span className="location-type">MANUFACTURING UNIT</span>
+                  <h3>Ambika Stone Industries</h3>
+                  <p>Rundh ka pura, Sarmathura Road, Bari, Dholpur, Rajasthan - 328021, India</p>
+                  <a href="https://www.google.com/maps/search/?api=1&query=Ambika+Stone+Industries+Rundh+ka+pura+Bari+Dholpur+Rajasthan+328021" target="_blank" rel="noreferrer">VIEW ON GOOGLE MAPS ↗</a>
+                </div>
+              </div>
+            </div>
 
-        <div className="footer-main footer-main-redesigned">
-          <div className="footer-column footer-address-column">
-            <span className="footer-column-heading">HEAD OFFICE</span>
-            <h3>Shri Sai Baba Stone Industries</h3>
-            <p>Nadanpur Mod, Baseri, Dholpur, Rajasthan - 328022, India</p>
-            <a className="footer-map-link" href="https://www.google.com/maps/place/Shri+Sai+Baba+Stone+Industries/@26.7209298,77.5475214,17z/data=!3m1!4b1!4m6!3m5!1s0x3973dd20cd2b5f29:0x2d7e0caf7a85de7e!8m2!3d26.720925!4d77.5500963!16s%2Fg%2F11zgyhpwj6?entry=ttu&g_ep=EgoyMDI2MTIxNi4wIKXMDSoASAFQAw%3D%3D" target="_blank" rel="noreferrer">View on Google Maps <ArrowIcon diagonal /></a>
+            <div className="footer-column">
+              <span className="footer-column-heading">OUR PRODUCTS</span>
+              <a href="#collections">Agra Red Sandstone</a>
+              <a href="#collections">Dholpur Beige Sandstone</a>
+              <a href="#collections">Bansi Pink Sandstone</a>
+              <a href="#collections">Dholpur Pink Sandstone</a>
+              <a href="#collections">Embossed Wall Tile</a>
+              <a href="#collections">Stone Jali &amp; Mehrab</a>
+            </div>
+
+            <div className="footer-column">
+              <span className="footer-column-heading">QUICK LINKS</span>
+              <a href="#home">Home</a>
+              <a href="#story">About Us</a>
+              <a href="#collections">Collections</a>
+              <a href="#applications">Applications</a>
+              <a href="#infrastructure">Infrastructure</a>
+            </div>
+
+            <div className="footer-column footer-contact">
+              <span className="footer-column-heading">CONTACT</span>
+              <span className="footer-contact-label">CALL OUR TEAM</span>
+              <a href="tel:+919309046886">+91 93090 46886</a>
+              <a href="tel:+918905802640">+91 89058 02640</a>
+              <span className="footer-contact-label footer-email-label">EMAIL</span>
+              <a href="mailto:info.saibabastone@gmail.com">info.saibabastone@gmail.com</a>
+              <button className="footer-enquiry-link" type="button" onClick={() => setEnquiryOpen(true)}>SEND AN ENQUIRY <span>↗</span></button>
+            </div>
           </div>
 
-          <div className="footer-column footer-address-column">
-            <span className="footer-column-heading">MANUFACTURING UNIT</span>
-            <h3>Ambika Stone Industries</h3>
-            <p>Rundh ka pura, Sarmathura Road, Bari, Dholpur, Rajasthan - 328021, India</p>
-            <a className="footer-map-link" href="https://www.google.com/maps/search/?api=1&query=Ambika+Stone+Industries%2C+Rundh+ka+pura%2C+Sarmathura+Road%2C+Bari%2C+Dholpur%2C+Rajasthan+328021%2C+India" target="_blank" rel="noreferrer">View on Google Maps <ArrowIcon diagonal /></a>
+          <div className="footer-social-row" aria-label="Social media links">
+            <span className="footer-social-title">FOLLOW US</span>
+            <div className="footer-social-links">
+              <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle className="social-dot" cx="17.7" cy="6.5" r="1"/></svg>
+              </a>
+              <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v10M5 5.2v.1M10 19v-6c0-2 1.1-3.3 3-3.3s3 1.3 3 3.3v6M10 10v9M3.8 9h2.4M3.8 19h2.4M8.8 19h2.4M14.8 19h2.4"/><circle cx="5" cy="5.2" r="1.2"/></svg>
+              </a>
+              <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.8l.4-3.2h-3.2V7.7c0-.9.3-1.5 1.6-1.5h1.7V3.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.2H7.3V13h2.8v8"/></svg>
+              </a>
+              <a href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="YouTube" title="YouTube">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="4"/><path className="social-fill" d="m10 9 5.2 3-5.2 3z"/></svg>
+              </a>
+            </div>
           </div>
 
-          <div className="footer-column">
-            <span className="footer-column-heading">OUR PRODUCTS</span>
-            <a href="#collections">Dholpur sandstone</a>
-            <a href="#collections">Stone jali</a>
-            <a href="#collections">Door mehrabs</a>
-            <a href="#collections">Artisan creations</a>
-            <a href="#applications">Stone applications</a>
+          <div className="footer-bottom">
+            <span>© {new Date().getFullYear()} SHRI SAI BABA STONE INDUSTRIES</span>
+            <span>CRAFTED IN DHOLPUR, INDIA</span>
           </div>
-
-          <div className="footer-column">
-            <span className="footer-column-heading">QUICK LINKS</span>
-            <a href="#home">Home</a>
-            <a href="#story">About us</a>
-            <a href="#collections">Collections</a>
-            <a href="#applications">Applications</a>
-            <a href="#infrastructure">Infrastructure</a>
-          </div>
-
-          <div className="footer-column footer-contact">
-            <span className="footer-column-heading">CONTACT</span>
-            <span className="footer-contact-label">CALL OUR TEAM</span>
-            <a href="tel:+919309046886">+91 93090 46886</a>
-            <a href="tel:+918905802640">+91 89058 02640</a>
-            <span className="footer-contact-label">EMAIL</span>
-            <a href="mailto:info.saibabastone@gmail.com">info.saibabastone@gmail.com</a>
-            <a className="footer-map-link" href="mailto:info.saibabastone@gmail.com?subject=Stone%20Enquiry">Send an enquiry <ArrowIcon /></a>
-          </div>
-        </div>
-
-      
-
-        <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} SHRI SAI BABA STONE INDUSTRIES</span>
-          <span className="footer-bottom-center"><span>✦</span> CRAFTED IN DHOLPUR, INDIA</span>
         </div>
       </footer>
+
+      {zoomImage && <div className="image-zoom-backdrop" role="presentation" onClick={() => setZoomImage(null)}><button type="button" aria-label="Close enlarged image" onClick={() => setZoomImage(null)}>×</button><img src={zoomImage} alt="Enlarged placeholder product photograph" /></div>}
 
       {enquiryOpen && (
         <div className="enquiry-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setEnquiryOpen(false) }}>
