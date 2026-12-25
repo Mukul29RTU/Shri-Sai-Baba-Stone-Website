@@ -436,20 +436,18 @@ function App() {
           <a href="mailto:info.saibabastone@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>info.saibabastone@gmail.com</span></a>
         </div>
         <div className="announcement-social" aria-label="Social media links">
-          <div className="announcement-social-links">
-            <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.7" cy="6.5" r="1"/></svg>
-            </a>
-            <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v10M5 5.2v.1M10 19v-6c0-2 1.1-3.3 3-3.3s3 1.3 3 3.3v6M10 10v9M3.8 9h2.4M3.8 19h2.4M8.8 19h2.4M14.8 19h2.4"/><circle cx="5" cy="5.2" r="1.2"/></svg>
-            </a>
-            <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.8l.4-3.2h-3.2V7.7c0-.9.3-1.5 1.6-1.5h1.7V3.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.2H7.3V13h2.8v8"/></svg>
-            </a>
-            <a href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="YouTube" title="YouTube">
-              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="4"/><path d="m10 9 5.2 3-5.2 3z"/></svg>
-            </a>
-          </div>
+          <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.7" cy="6.5" r="1"/></svg>
+          </a>
+          <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v10M5 5.2v.1M10 19v-6c0-2 1.1-3.3 3-3.3s3 1.3 3 3.3v6M10 10v9M3.8 9h2.4M3.8 19h2.4M8.8 19h2.4M14.8 19h2.4"/><circle cx="5" cy="5.2" r="1.2"/></svg>
+          </a>
+          <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.8l.4-3.2h-3.2V7.7c0-.9.3-1.5 1.6-1.5h1.7V3.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.2H7.3V13h2.8v8"/></svg>
+          </a>
+          <a href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="YouTube" title="YouTube">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="4"/><path d="m10 9 5.2 3-5.2 3z"/></svg>
+          </a>
         </div>
       </div>
 
@@ -715,6 +713,22 @@ function App() {
           <div className="footer-bottom">
             <span>© {new Date().getFullYear()} SHRI SAI BABA STONE INDUSTRIES</span>
             <span>CRAFTED IN DHOLPUR, INDIA</span>
+            <div className="footer-social-row" aria-label="Social media links">
+              <div className="footer-social-links">
+                <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle className="social-dot" cx="17.7" cy="6.5" r="1"/></svg>
+                </a>
+                <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v10M5 5.2v.1M10 19v-6c0-2 1.1-3.3 3-3.3s3 1.3 3 3.3v6M10 10v9M3.8 9h2.4M3.8 19h2.4M8.8 19h2.4M14.8 19h2.4"/><circle cx="5" cy="5.2" r="1.2"/></svg>
+                </a>
+                <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.8l.4-3.2h-3.2V7.7c0-.9.3-1.5 1.6-1.5h1.7V3.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.2H7.3V13h2.8v8"/></svg>
+                </a>
+                <a href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="YouTube" title="YouTube">
+                  <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="4"/><path className="social-fill" d="m10 9 5.2 3-5.2 3z"/></svg>
+                </a>
+              </div>
+            </div>
           </div>
         </div>
       </footer>
