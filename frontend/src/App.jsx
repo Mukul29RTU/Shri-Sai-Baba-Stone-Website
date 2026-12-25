@@ -55,6 +55,14 @@ const collections = [
 
 const filters = ['All collections', 'Stone', 'Jali', 'Mehrab', 'Details', 'CNC Products']
 
+function getPageFromPath(pathname) {
+  const path = pathname.replace(/\/+$/, '') || '/'
+  if (path === '/about-us') return 'about'
+  if (path === '/contact-us') return 'contact'
+  if (path === '/infrastructure') return 'infrastructure'
+  return 'home'
+}
+
 const stoneProducts = [
   { name: 'Agra Red Sandstone', colour: 'Shades of Agra red', availability: 'Tiles, Slabs, Blocks, Cobbles', edges: 'Both hand chiseled and machine cut (sawn)', tileSize: '27×27, 56×42, 56×27.5, 56×56, 56×84, 29×29, 29×60, 60×60, 60×45, 60×90; cut-to-size tiles', thickness: '15–22 mm (natural); 18, 20, 22 mm (calibrated)', slabSize: 'Cut-to-size slabs up to 200 cm length and 60 cm width', image: 'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=85', finishes: ['Natural', 'Honed', 'Shot Blast', 'Slabs', 'Cut Sizes'] },
   { name: 'Dholpur Beige Sandstone', colour: 'Warm beige and soft earthy tones', availability: 'Tiles, Slabs, Blocks, Cobbles', edges: 'Hand chiseled and machine cut (sawn)', tileSize: 'Standard and custom sizes available', thickness: 'Natural and calibrated thickness options', slabSize: 'Cut-to-size slabs available on request', image: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1200&q=85', finishes: ['Natural', 'Honed', 'Shot Blast', 'Slabs', 'Cut Sizes'] },
@@ -122,9 +130,9 @@ const infrastructureUnits = [
   { name: 'Material Unit', detail: 'Stone selection, storage and material handling.', image: '/images/infrastructure-material.jpg', imageAlt: 'Natural stone material stock at the manufacturing unit' },
 ]
 
-function BrandMark() {
+function BrandMark({ onClick }) {
   return (
-    <a className="brand" href="#home" aria-label="Shri Sai Baba Stone Industries home">
+    <a className="brand" href="/" onClick={onClick} aria-label="Shri Sai Baba Stone Industries home">
       <span className="brand-mark" aria-hidden="true">
         <img src="/logo.png" alt="" />
       </span>
@@ -198,7 +206,134 @@ function FooterSymbol({ name }) {
   )
 }
 
+function PageHeading({ eyebrow, title, description }) {
+  return (
+    <section className="content-page-heading stone-grain">
+      <p className="eyebrow"><span /> {eyebrow}</p>
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </section>
+  )
+}
+
+function AboutContent() {
+  return (
+    <section className="story-section stone-grain" id="story">
+      <div className="story-image">
+        <img
+          src="/images/sandstone-palace.jpg"
+          alt="Traditional Indian sandstone architecture with carved arches and detailed stonework"
+          loading="lazy"
+        />
+        <span className="story-image-caption">NATURAL DHOLPUR STONE — MADE FOR ARCHITECTURE</span>
+      </div>
+      <div className="story-copy">
+        <p className="eyebrow"><span /> ABOUT US</p>
+        <h2>Dholpur sandstone.<br /><em>Crafted for architecture.</em></h2>
+        <p className="story-body">
+          Shri Sai Baba Stone Industries is a Dholpur sandstone manufacturer and supplier in India. Since 1995, we have brought the natural warmth and character of Indian sandstone to residential, commercial and architectural projects. Our range includes Dholpur Beige, Dholpur Pink, Agra Red, Bansi Pink and White Mint, alongside stone jali, door mehrabs, 3D wall tile and made-to-order architectural details.
+        </p>
+        <div className="story-subcontractor">
+          <span className="story-subcontractor-label">FOR BUILDERS &amp; SUBCONTRACTORS</span>
+          <p>We support contractors, builders and project teams with stone material supply, custom sizes and finishes, fabrication coordination and planned dispatches. Share your drawings, BOQ or site requirements to discuss a suitable supply or subcontract scope.</p>
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function InfrastructureContent() {
+  return (
+    <section className="infrastructure-section" id="infrastructure">
+      <div className="infrastructure-inner">
+        <div className="infrastructure-heading">
+          <div>
+            <p className="eyebrow"><span /> OUR INFRASTRUCTURE</p>
+            <h2>Built for precision. <em>Powered by people.</em></h2>
+          </div>
+        </div>
+        <div className="infrastructure-grid">
+          {infrastructureUnits.map((unit) => (
+            <article className="infrastructure-card" key={unit.name}>
+              <div className="infrastructure-image-wrap">
+                <img src={unit.image} alt={unit.imageAlt} loading="lazy" />
+              </div>
+              <div className="infrastructure-card-copy">
+                <h3>{unit.name}</h3>
+                <p>{unit.detail}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function AboutPage() {
+  return (
+    <>
+      <PageHeading
+        eyebrow="OUR STORY"
+        title={<>Rooted in Dholpur.<br /><em>Made for lasting spaces.</em></>}
+        description="Discover the people, craft and natural stone behind Shri Sai Baba Stone Industries."
+      />
+      <AboutContent />
+    </>
+  )
+}
+
+function ContactPage({ onEnquiry }) {
+  return (
+    <>
+      <PageHeading
+        eyebrow="CONTACT US"
+        title={<>Let’s talk about<br /><em>your next project.</em></>}
+        description="Connect with our team for sandstone, architectural details and project supply enquiries."
+      />
+      <section className="contact-page-content">
+        <div className="contact-page-direct">
+          <p className="eyebrow"><span /> GET IN TOUCH</p>
+          <h2>We’re here to help.</h2>
+          <a href="tel:+919309046886">+91 93090 46886</a>
+          <a href="tel:+918905802640">+91 89058 02640</a>
+          <a href="mailto:info.saibabastone@gmail.com">info.saibabastone@gmail.com</a>
+          <button className="button button-gold" type="button" onClick={onEnquiry}>Send an enquiry <ArrowIcon /></button>
+        </div>
+        <div className="contact-page-locations">
+          <article>
+            <span className="location-type">HEAD OFFICE</span>
+            <h3>Shri Sai Baba Stone Industries</h3>
+            <address>Nadanpur Mod, Baseri, Dholpur, Rajasthan - 328022, India</address>
+            <a href="https://www.google.com/maps/place/Shri+Sai+Baba+Stone+Industries/@26.7209298,77.5475214,17z/" target="_blank" rel="noreferrer">View on Google Maps ↗</a>
+          </article>
+          <article>
+            <span className="location-type">MANUFACTURING UNIT</span>
+            <h3>Ambika Stone Industries</h3>
+            <address>Rundh ka pura, Sarmathura Road, Bari, Dholpur, Rajasthan - 328021, India</address>
+            <a href="https://www.google.com/maps/search/?api=1&query=Ambika+Stone+Industries+Rundh+ka+pura+Bari+Dholpur+Rajasthan+328021" target="_blank" rel="noreferrer">View on Google Maps ↗</a>
+          </article>
+        </div>
+      </section>
+    </>
+  )
+}
+
+function InfrastructurePage() {
+  return (
+    <>
+      <PageHeading
+        eyebrow="OUR INFRASTRUCTURE"
+        title={<>Built for precision.<br /><em>Powered by people.</em></>}
+        description="Meet the facilities and skilled teams supporting every stage of our stone manufacturing."
+      />
+      <InfrastructureContent />
+    </>
+  )
+}
+
 function App() {
+  const [page, setPage] = useState(() => getPageFromPath(window.location.pathname))
   const [activeFilter, setActiveFilter] = useState('All collections')
   const [menuOpen, setMenuOpen] = useState(false)
   const [enquiryOpen, setEnquiryOpen] = useState(false)
@@ -208,6 +343,16 @@ function App() {
   const [selectedCollection, setSelectedCollection] = useState(null)
   const [zoomImage, setZoomImage] = useState(null)
   const [activeFinish, setActiveFinish] = useState('Natural')
+  useEffect(() => {
+    const handlePopState = () => {
+      setPage(getPageFromPath(window.location.pathname))
+      setSelectedCollection(null)
+      setMenuOpen(false)
+    }
+    window.addEventListener('popstate', handlePopState)
+    return () => window.removeEventListener('popstate', handlePopState)
+  }, [])
+
   useEffect(() => {
     if (!enquiryOpen) return undefined
     const handleKeyDown = (event) => {
@@ -262,19 +407,55 @@ function App() {
     setMenuOpen(false)
   }
 
+  function navigatePage(event, nextPage, hash = '') {
+    event.preventDefault()
+    const path = nextPage === 'home' ? '/' : `/${nextPage === 'about' ? 'about-us' : nextPage === 'contact' ? 'contact-us' : nextPage}`
+    window.history.pushState({}, '', `${path}${hash ? `#${hash}` : ''}`)
+    setPage(nextPage)
+    setSelectedCollection(null)
+    if (nextPage === 'home') setActiveFilter('All collections')
+    closeMenu()
+    if (hash) {
+      window.requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' }))
+    } else {
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+    }
+  }
+
   return (
     <>
       <div className="announcement stone-grain">
-        <span>HERITAGE SINCE 2010</span>
-        <span className="announcement-divider" aria-hidden="true">
-          ✦
-        </span>
-        <span>CRAFTED IN DHOLPUR, INDIA</span>
+        <div className="announcement-copy">
+          <span>HERITAGE SINCE 2010</span>
+          <span className="announcement-divider" aria-hidden="true">✦</span>
+          <span>CRAFTED IN DHOLPUR, INDIA</span>
+        </div>
+        <div className="announcement-contact">
+          <a href="tel:+919309046886"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2 16 16 0 0 0 16 16 2 2 0 0 0 2-2v-2l-5-2-2 3a13 13 0 0 1-5-5l3-2-2-5Z"/></svg><span>+91 93090 46886</span></a>
+          <a href="tel:+918905802640"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2 16 16 0 0 0 16 16 2 2 0 0 0 2-2v-2l-5-2-2 3a13 13 0 0 1-5-5l3-2-2-5Z"/></svg><span>+91 89058 02640</span></a>
+          <a href="mailto:info.saibabastone@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>info.saibabastone@gmail.com</span></a>
+        </div>
+        <div className="announcement-social" aria-label="Social media links">
+          <div className="announcement-social-links">
+            <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle cx="17.7" cy="6.5" r="1"/></svg>
+            </a>
+            <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v10M5 5.2v.1M10 19v-6c0-2 1.1-3.3 3-3.3s3 1.3 3 3.3v6M10 10v9M3.8 9h2.4M3.8 19h2.4M8.8 19h2.4M14.8 19h2.4"/><circle cx="5" cy="5.2" r="1.2"/></svg>
+            </a>
+            <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.8l.4-3.2h-3.2V7.7c0-.9.3-1.5 1.6-1.5h1.7V3.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.2H7.3V13h2.8v8"/></svg>
+            </a>
+            <a href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="YouTube" title="YouTube">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="4"/><path d="m10 9 5.2 3-5.2 3z"/></svg>
+            </a>
+          </div>
+        </div>
       </div>
 
       <header className="site-header">
         <div className="header-inner">
-          <BrandMark />
+          <BrandMark onClick={(event) => navigatePage(event, 'home')} />
           <button
             className="menu-toggle"
             type="button"
@@ -286,19 +467,26 @@ function App() {
             <span />
           </button>
           <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
-            <a href="#collections" onClick={closeMenu}>Collections</a>
-            <a href="#story" onClick={closeMenu}>Our story</a>
-            <a href="#applications" onClick={closeMenu}>Applications</a>
-            <a href="#infrastructure" onClick={closeMenu}>Infrastructure</a>
+            <a href="/" onClick={(event) => navigatePage(event, 'home')}>Home</a>
+            <a href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>Products</a>
+            <a href="/about-us" onClick={(event) => navigatePage(event, 'about')}>About Us</a>
+            <a href="/contact-us" onClick={(event) => navigatePage(event, 'contact')}>Contact Us</a>
+            <a href="/infrastructure" onClick={(event) => navigatePage(event, 'infrastructure')}>Infrastructure</a>
             <a className="nav-contact" href="#enquire" onClick={(event) => { event.preventDefault(); closeMenu(); setEnquiryOpen(true) }}>
-              Start an enquiry <ArrowIcon diagonal />
+              Start an enquiry <ArrowIcon />
             </a>
           </nav>
         </div>
       </header>
 
       <main>
-        {selectedCollection ? (
+        {page === 'about' ? (
+          <AboutPage />
+        ) : page === 'contact' ? (
+          <ContactPage onEnquiry={() => setEnquiryOpen(true)} />
+        ) : page === 'infrastructure' ? (
+          <InfrastructurePage />
+        ) : selectedCollection ? (
           <section className="catalogue-page stone-grain" aria-label={`${selectedCollection.name} details`}>
             <div className="catalogue-page-inner">
               <button className="catalogue-back" type="button" onClick={() => { setSelectedCollection(null); setZoomImage(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }}>← Back to all collections</button>
@@ -335,7 +523,7 @@ function App() {
               <a className="button button-dark" href="#collections">
                 Explore our collections <ArrowIcon />
               </a>
-              <a className="text-link" href="#story">A little about us <span>↓</span></a>
+              <a className="text-link" href="/about-us" onClick={(event) => navigatePage(event, 'about')}>A little about us <span>↓</span></a>
             </div>
           </div>
           <div className="hero-visual">
@@ -408,30 +596,7 @@ function App() {
           </div>
         </section>
 
-        <section className="story-section stone-grain" id="story">
-          <div className="story-image">
-            <img
-              src="/images/sandstone-palace.jpg"
-              alt="Traditional Indian sandstone architecture with carved arches and detailed stonework"
-              loading="lazy"
-            />
-            <span className="story-image-caption">NATURAL DHOLPUR STONE — MADE FOR ARCHITECTURE</span>
-          </div>
-          <div className="story-copy">
-            <p className="eyebrow"><span /> ABOUT US</p>
-            <h2>Dholpur sandstone.<br /><em>Crafted for architecture.</em></h2>
-            <p className="story-body">
-              Shri Sai Baba Stone Industries is a Dholpur sandstone manufacturer and supplier in India. Since 1995, we have brought the natural warmth and character of Indian sandstone to residential, commercial and architectural projects. Our range includes Dholpur Beige, Dholpur Pink, Agra Red, Bansi Pink and White Mint, alongside stone jali, door mehrabs, 3D wall tile and made-to-order architectural details.
-            </p>
-       
-            <div className="story-subcontractor">
-              <span className="story-subcontractor-label">FOR BUILDERS &amp; SUBCONTRACTORS</span>
-              <p>We support contractors, builders and project teams with stone material supply, custom sizes and finishes, fabrication coordination and planned dispatches. Share your drawings, BOQ or site requirements to discuss a suitable supply or subcontract scope.</p>
-            </div>
-           
-           
-          </div>
-        </section>
+        <AboutContent />
 
         <section className="craft-section stone-grain" id="applications">
           <div className="craft-top">
@@ -456,30 +621,7 @@ function App() {
           </div>
         </section>
 
-        <section className="infrastructure-section" id="infrastructure">
-          <div className="infrastructure-inner">
-            <div className="infrastructure-heading">
-              <div>
-                <p className="eyebrow"><span /> OUR INFRASTRUCTURE</p>
-                <h2>Built for precision. <em>Powered by people.</em></h2>
-              </div>
-              {/* <p>Explore the machinery, skilled teams and material facilities that support our stone manufacturing process.</p> */}
-            </div>
-            <div className="infrastructure-grid">
-              {infrastructureUnits.map((unit, index) => (
-                <article className="infrastructure-card" key={unit.name}>
-                  <div className="infrastructure-image-wrap">
-                    <img src={unit.image} alt={unit.imageAlt} loading="lazy" />
-                  </div>
-                  <div className="infrastructure-card-copy">
-                    <h3>{unit.name}</h3>
-                    <p>{unit.detail}</p>
-                  </div>
-                </article>
-              ))}
-            </div>
-          </div>
-        </section>
+        <InfrastructureContent />
 
         <section className="stats-section" id="testimonials">
           <div className="stats-inner">
@@ -543,49 +685,30 @@ function App() {
 
             <div className="footer-column">
               <span className="footer-column-heading">OUR PRODUCTS</span>
-              <a href="#collections">Agra Red Sandstone</a>
-              <a href="#collections">Dholpur Beige Sandstone</a>
-              <a href="#collections">Bansi Pink Sandstone</a>
-              <a href="#collections">Dholpur Pink Sandstone</a>
-              <a href="#collections">Embossed Wall Tile</a>
-              <a href="#collections">Stone Jali &amp; Mehrab</a>
+              <a href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>Agra Red Sandstone</a>
+              <a href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>Dholpur Beige Sandstone</a>
+              <a href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>Bansi Pink Sandstone</a>
+              <a href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>Dholpur Pink Sandstone</a>
+              <a href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>Embossed Wall Tile</a>
+              <a href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>Stone Jali &amp; Mehrab</a>
             </div>
 
             <div className="footer-column">
               <span className="footer-column-heading">QUICK LINKS</span>
-              <a href="#home">Home</a>
-              <a href="#story">About Us</a>
-              <a href="#collections">Collections</a>
-              <a href="#applications">Applications</a>
-              <a href="#infrastructure">Infrastructure</a>
+              <a href="/" onClick={(event) => navigatePage(event, 'home')}>Home</a>
+              <a href="/about-us" onClick={(event) => navigatePage(event, 'about')}>About Us</a>
+              <a href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>Collections</a>
+              <a href="/#applications" onClick={(event) => navigatePage(event, 'home', 'applications')}>Applications</a>
+              <a href="/infrastructure" onClick={(event) => navigatePage(event, 'infrastructure')}>Infrastructure</a>
             </div>
 
             <div className="footer-column footer-contact">
               <span className="footer-column-heading">CONTACT</span>
-              <span className="footer-contact-label">CALL OUR TEAM</span>
-              <a href="tel:+919309046886">+91 93090 46886</a>
-              <a href="tel:+918905802640">+91 89058 02640</a>
+              <a href="tel:+919309046886"><svg className="footer-contact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2 16 16 0 0 0 16 16 2 2 0 0 0 2-2v-2l-5-2-2 3a13 13 0 0 1-5-5l3-2-2-5Z"/></svg><span>+91 93090 46886</span></a>
+              <a href="tel:+918905802640"><svg className="footer-contact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2 16 16 0 0 0 16 16 2 2 0 0 0 2-2v-2l-5-2-2 3a13 13 0 0 1-5-5l3-2-2-5Z"/></svg><span>+91 89058 02640</span></a>
               <span className="footer-contact-label footer-email-label">EMAIL</span>
-              <a href="mailto:info.saibabastone@gmail.com">info.saibabastone@gmail.com</a>
+              <a href="mailto:info.saibabastone@gmail.com"><svg className="footer-contact-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>info.saibabastone@gmail.com</span></a>
               <button className="footer-enquiry-link" type="button" onClick={() => setEnquiryOpen(true)}>SEND AN ENQUIRY <span>↗</span></button>
-            </div>
-          </div>
-
-          <div className="footer-social-row" aria-label="Social media links">
-            <span className="footer-social-title">FOLLOW US</span>
-            <div className="footer-social-links">
-              <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.2" y="3.2" width="17.6" height="17.6" rx="5"/><circle cx="12" cy="12" r="4.1"/><circle className="social-dot" cx="17.7" cy="6.5" r="1"/></svg>
-              </a>
-              <a href="https://www.linkedin.com/" target="_blank" rel="noreferrer" aria-label="LinkedIn" title="LinkedIn">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 9v10M5 5.2v.1M10 19v-6c0-2 1.1-3.3 3-3.3s3 1.3 3 3.3v6M10 10v9M3.8 9h2.4M3.8 19h2.4M8.8 19h2.4M14.8 19h2.4"/><circle cx="5" cy="5.2" r="1.2"/></svg>
-              </a>
-              <a href="https://www.facebook.com/" target="_blank" rel="noreferrer" aria-label="Facebook" title="Facebook">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 21v-8h2.8l.4-3.2h-3.2V7.7c0-.9.3-1.5 1.6-1.5h1.7V3.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3v2.2H7.3V13h2.8v8"/></svg>
-              </a>
-              <a href="https://www.youtube.com/" target="_blank" rel="noreferrer" aria-label="YouTube" title="YouTube">
-                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5.5" width="18" height="13" rx="4"/><path className="social-fill" d="m10 9 5.2 3-5.2 3z"/></svg>
-              </a>
             </div>
           </div>
 
