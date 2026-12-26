@@ -58,6 +58,7 @@ const filters = ['All collections', 'Stone', 'Jali', 'Mehrab', 'Details', 'CNC P
 function getPageFromPath(pathname) {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path === '/about-us') return 'about'
+  if (path === '/our-team') return 'team'
   if (path === '/contact-us') return 'contact'
   if (path === '/infrastructure') return 'infrastructure'
   return 'home'
@@ -68,6 +69,54 @@ const stoneProducts = [
   { name: 'Dholpur Beige Sandstone', colour: 'Warm beige and soft earthy tones', availability: 'Tiles, Slabs, Blocks, Cobbles', edges: 'Hand chiseled and machine cut (sawn)', tileSize: 'Standard and custom sizes available', thickness: 'Natural and calibrated thickness options', slabSize: 'Cut-to-size slabs available on request', image: 'https://images.unsplash.com/photo-1600566753086-00f18fb6b3ea?w=1200&q=85', finishes: ['Natural', 'Honed', 'Shot Blast', 'Slabs', 'Cut Sizes'] },
   { name: 'Bansi Pink Sandstone', colour: 'Soft, warm shades of pink', availability: 'Tiles, Slabs, Blocks, Cobbles', edges: 'Hand chiseled and machine cut (sawn)', tileSize: 'Standard and custom sizes available', thickness: 'Natural and calibrated thickness options', slabSize: 'Cut-to-size slabs available on request', image: 'https://images.unsplash.com/photo-1600607687920-4e2a09cf159d?w=1200&q=85', finishes: ['Natural', 'Honed', 'Shot Blast', 'Slabs', 'Cut Sizes'] },
   { name: 'Dholpur Pink Sandstone', colour: 'Natural shades of Dholpur pink', availability: 'Tiles, Slabs, Blocks, Cobbles', edges: 'Hand chiseled and machine cut (sawn)', tileSize: 'Standard and custom sizes available', thickness: 'Natural and calibrated thickness options', slabSize: 'Cut-to-size slabs available on request', image: 'https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=1200&q=85', finishes: ['Natural', 'Honed', 'Shot Blast', 'Slabs', 'Cut Sizes'] },
+]
+const cncStoneDesigns = [
+  {
+    name: 'Jali Screens',
+    products: [
+      { name: 'Geometric Stone Jali', detail: 'Clean geometric patterns for screens, facades and partitions.', image: '/images/jali-screen-pavilion.jpg' },
+      { name: 'Floral Motif Jali', detail: 'Decorative floral carving that brings texture and filtered light to a space.', image: '/images/stone-details-collage.jpg' },
+      { name: 'Custom CNC Jali Panel', detail: 'Made-to-measure patterns and dimensions for your project.', image: '/images/carved-stone-ceiling.jpg' },
+    ],
+  },
+  {
+    name: 'Mehrabs',
+    products: [
+      { name: 'Carved Door Mehrab', detail: 'A distinctive stone surround with a graceful carved arch.', image: '/images/carved-archway.jpg' },
+      { name: 'Floral Arch Mehrab', detail: 'An ornamental arch with detailed stonework for entrances and interiors.', image: '/images/sandstone-palace.jpg' },
+      { name: 'Custom Entrance Mehrab', detail: 'Custom dimensions and CNC-carved details for a considered entrance.', image: '/images/carved-sandstone-courtyard.jpg' },
+    ],
+  },
+  {
+    name: 'Pillars & Columns',
+    products: [
+      { name: 'Carved Sandstone Pillar', detail: 'A shaped pillar with carved details for traditional and contemporary spaces.', image: '/images/carved-sandstone-courtyard.jpg' },
+      { name: 'Decorative Stone Column', detail: 'A custom column profile for verandas, halls and architectural features.', image: '/images/carved-stone-ceiling.jpg' },
+      { name: 'Custom CNC Column', detail: 'Made-to-order dimensions and patterns to complement your design.', image: '/images/stone-pavilion.jpg' },
+    ],
+  },
+  {
+    name: 'Stone Fountains',
+    products: [
+      { name: 'Courtyard Stone Fountain', detail: 'A natural stone feature designed for courtyards and garden spaces.', image: '/images/red-stone-waterfront.jpg' },
+      { name: 'Tiered Garden Fountain', detail: 'A tiered focal point with custom stone profiles and detailing.', image: '/images/stone-pavilion.jpg' },
+      { name: 'Custom Stone Water Feature', detail: 'Made-to-order forms and dimensions for your landscape project.', image: '/images/sandstone-palace.jpg' },
+    ],
+  },
+  {
+    name: 'Lamps & Lanterns',
+    products: [
+      { name: 'Carved Stone Lamp', detail: 'Decorative stonework designed to bring warmth and pattern to a space.', image: '/images/stone-details-collage.jpg' },
+      { name: 'Jali Stone Lantern', detail: 'A patterned stone form that creates a soft play of light and shadow.', image: '/images/jali-screen-pavilion.jpg' },
+      { name: 'Custom Stone Light', detail: 'A custom carved lighting feature tailored to your project.', image: '/images/carved-stone-ceiling.jpg' },
+    ],
+  },
+]
+const teamMembers = [
+  { name: 'Team Member 1', designation: 'Designation to be added', email: 'Email to be added', contact: 'Contact to be added', image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=700&q=85' },
+  { name: 'Team Member 2', designation: 'Designation to be added', email: 'Email to be added', contact: 'Contact to be added', image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=700&q=85' },
+  { name: 'Team Member 3', designation: 'Designation to be added', email: 'Email to be added', contact: 'Contact to be added', image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=700&q=85' },
+  { name: 'Team Member 4', designation: 'Designation to be added', email: 'Email to be added', contact: 'Contact to be added', image: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=700&q=85' },
 ]
 const craftGalleries = {
   Jali: [
@@ -124,10 +173,10 @@ const stoneApplications = [
 
 // Infrastructure cards: update these titles, descriptions and image paths when content changes.
 const infrastructureUnits = [
-  { name: 'Gangsaw Unit', detail: 'Large-format stone cutting and slab processing.', image: '/images/infrastructure-gangsaw.jpg', imageAlt: 'Gangsaw machine inside the stone manufacturing unit' },
-  { name: 'CNC Unit', detail: 'Precision shaping and detailed stone craftsmanship.', image: '/images/infrastructure-cnc.jpg', imageAlt: 'CNC stone cutting and carving machine' },
-  { name: 'Labour Unit', detail: 'A skilled team bringing care and experience to every stage.', image: '/images/infrastructure-labour.jpg', imageAlt: 'Stone workers carrying out skilled manufacturing work' },
-  { name: 'Material Unit', detail: 'Stone selection, storage and material handling.', image: '/images/infrastructure-material.jpg', imageAlt: 'Natural stone material stock at the manufacturing unit' },
+  { name: 'Gangsaw Unit', detail: 'Large-format stone cutting and slab processing.', image: '/images/stone-pavilion.jpg', imageAlt: 'Stone pavilion with detailed stone construction' },
+  { name: 'CNC Unit', detail: 'Precision shaping and detailed stone craftsmanship.', image: '/images/stone-details-collage.jpg', imageAlt: 'Close-up collage of carved stone details' },
+  { name: 'Labour Unit', detail: 'A skilled team bringing care and experience to every stage.', image: '/images/carved-sandstone-courtyard.jpg', imageAlt: 'Handcrafted sandstone courtyard architecture' },
+  { name: 'Material Unit', detail: 'Stone selection, storage and material handling.', image: '/images/heritage-roofline.jpg', imageAlt: 'Heritage sandstone architecture and roofline' },
 ]
 
 function BrandMark({ onClick }) {
@@ -141,6 +190,20 @@ function BrandMark({ onClick }) {
         <span>STONE INDUSTRIES</span>
       </span>
     </a>
+  )
+}
+
+function OurTeamPage() {
+  return (
+    <>
+      <PageHeading
+        variant="team"
+        eyebrow="OUR TEAM"
+        title={<>The people behind<br /><em>our craft.</em></>}
+        description="Meet the team supporting our stone craftsmanship, manufacturing and project work."
+      />
+      <TeamContent />
+    </>
   )
 }
 
@@ -206,9 +269,9 @@ function FooterSymbol({ name }) {
   )
 }
 
-function PageHeading({ eyebrow, title, description }) {
+function PageHeading({ eyebrow, title, description, variant = 'default' }) {
   return (
-    <section className="content-page-heading stone-grain">
+    <section className={`content-page-heading content-page-heading--${variant} stone-grain`}>
       <p className="eyebrow"><span /> {eyebrow}</p>
       <h1>{title}</h1>
       <p>{description}</p>
@@ -216,9 +279,9 @@ function PageHeading({ eyebrow, title, description }) {
   )
 }
 
-function AboutContent() {
+function AboutContent({ compact = false }) {
   return (
-    <section className="story-section stone-grain" id="story">
+    <section className={`story-section stone-grain${compact ? ' about-page-story' : ''}`} id="story">
       <div className="story-image">
         <img
           src="/images/sandstone-palace.jpg"
@@ -242,9 +305,9 @@ function AboutContent() {
   )
 }
 
-function InfrastructureContent() {
+function InfrastructureContent({ compact = false }) {
   return (
-    <section className="infrastructure-section" id="infrastructure">
+    <section className={`infrastructure-section ${compact ? 'infrastructure-home-section' : 'infrastructure-page-section'}`} id="infrastructure">
       <div className="infrastructure-inner">
         <div className="infrastructure-heading">
           <div>
@@ -258,10 +321,10 @@ function InfrastructureContent() {
               <div className="infrastructure-image-wrap">
                 <img src={unit.image} alt={unit.imageAlt} loading="lazy" />
               </div>
-              <div className="infrastructure-card-copy">
+              {!compact && <div className="infrastructure-card-copy">
                 <h3>{unit.name}</h3>
                 <p>{unit.detail}</p>
-              </div>
+              </div>}
             </article>
           ))}
         </div>
@@ -274,45 +337,117 @@ function AboutPage() {
   return (
     <>
       <PageHeading
+        variant="about"
         eyebrow="OUR STORY"
         title={<>Rooted in Dholpur.<br /><em>Made for lasting spaces.</em></>}
         description="Discover the people, craft and natural stone behind Shri Sai Baba Stone Industries."
       />
-      <AboutContent />
+      <AboutContent compact />
     </>
   )
 }
 
-function ContactPage({ onEnquiry }) {
+function TeamContent() {
+  return (
+    <section className="infrastructure-section team-section" id="our-team">
+      <div className="infrastructure-inner">
+        <div className="infrastructure-heading">
+          <div>
+            <p className="eyebrow"><span /> OUR TEAM</p>
+            <h2>People behind <em>the craft.</em></h2>
+          </div>
+          <p>Meet the people behind our stone craftsmanship, manufacturing and project support.</p>
+        </div>
+        <div className="team-grid">
+          {teamMembers.map((member) => (
+            <article className="team-card" key={member.name}>
+              <img src={member.image} alt={`Placeholder portrait for ${member.name}`} loading="lazy" />
+              <div className="team-card-copy">
+                <h3>{member.name}</h3>
+                <p className="team-designation">{member.designation}</p>
+                <p>Email: {member.email}</p>
+                <p>Contact: {member.contact}</p>
+              </div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+function EnquiryForm({ onSubmit, selectedInterest, onInterestChange, selectedProductName, onProductNameChange, formMessage }) {
+  return (
+    <form className="enquiry-form" onSubmit={onSubmit}>
+      <div className="form-row">
+        <label><span>Your name <span className="required-mark" aria-hidden="true">*</span></span><input autoComplete="name" name="name" placeholder="How should we address you?" required /></label>
+        <label><span>Company name (optional)</span><input autoComplete="organization" name="company" placeholder="Your company" /></label>
+      </div>
+      <div className="form-row">
+        <label><span>Phone number <span className="required-mark" aria-hidden="true">*</span></span><input autoComplete="tel" name="phone" placeholder="+91" required type="tel" /></label>
+        <label><span>Email address (optional)</span><input autoComplete="email" name="email" placeholder="you@example.com" type="email" /></label>
+      </div>
+      <div className="form-row">
+        <label><span>Project location (optional)</span><input autoComplete="address-level2" name="location" placeholder="City or site location" /></label>
+        <label><span>Quantity or area (optional)</span><input name="quantity" placeholder="Approximate quantity or area" /></label>
+      </div>
+      <label><span>Product category or finish</span>
+        <select name="interest" value={selectedInterest} onChange={(event) => onInterestChange(event.target.value)}>
+          <option>Not sure yet</option><option>Dholpur sandstone</option><option>Polished finish</option><option>Sandblasted finish</option><option>Stone slabs</option><option>Stone jali</option><option>Door mehrabs</option><option>Decorative stonework</option>
+        </select>
+      </label>
+      <label><span>Product name (optional)</span><input name="productName" onChange={(event) => onProductNameChange(event.target.value)} placeholder="Product or collection name" value={selectedProductName} /></label>
+      <label><span>What are you working on? <span className="required-mark" aria-hidden="true">*</span></span>
+        <select defaultValue="" name="project" required><option disabled value="">Choose a project type</option><option>Home or renovation</option><option>Commercial or hospitality</option><option>Architectural project</option><option>Something else</option></select>
+      </label>
+      <label><span>A few details <span className="required-mark" aria-hidden="true">*</span></span><textarea name="message" placeholder="Tell us about the stone or space you have in mind..." required rows="3" /></label>
+      <div className="form-submit-row">
+        <button className="button button-gold" type="submit">Prepare enquiry <ArrowIcon /></button>
+        <span>Your email app opens; the draft sends only when you choose. * Required fields.</span>
+      </div>
+      {formMessage && <p className="form-message" role="status">{formMessage}</p>}
+    </form>
+  )
+}
+
+function ContactPage({ onSubmit, selectedInterest, onInterestChange, selectedProductName, onProductNameChange, formMessage }) {
   return (
     <>
       <PageHeading
+        variant="contact"
         eyebrow="CONTACT US"
         title={<>Let’s talk about<br /><em>your next project.</em></>}
         description="Connect with our team for sandstone, architectural details and project supply enquiries."
       />
       <section className="contact-page-content">
-        <div className="contact-page-direct">
-          <p className="eyebrow"><span /> GET IN TOUCH</p>
-          <h2>We’re here to help.</h2>
-          <a href="tel:+919309046886">+91 93090 46886</a>
-          <a href="tel:+918905802640">+91 89058 02640</a>
-          <a href="mailto:info.saibabastone@gmail.com">info.saibabastone@gmail.com</a>
-          <button className="button button-gold" type="button" onClick={onEnquiry}>Send an enquiry <ArrowIcon /></button>
+        <div className="contact-page-information">
+          <div className="contact-page-direct">
+            <p className="eyebrow"><span /> GET IN TOUCH</p>
+            <h2>We’re here to help.</h2>
+            <a href="tel:+919309046886">+91 93090 46886</a>
+            <a href="tel:+918905802640">+91 89058 02640</a>
+            <a href="mailto:info.saibabastone@gmail.com">info.saibabastone@gmail.com</a>
+            <a className="contact-map-button" href="https://www.google.com/maps/place/Shri+Sai+Baba+Stone+Industries/@26.7209298,77.5475214,17z/" target="_blank" rel="noreferrer">View on Google Maps ↗</a>
+          </div>
+          <div className="contact-page-locations">
+            <article>
+              <span className="location-type">HEAD OFFICE</span>
+              <h3>Shri Sai Baba Stone Industries</h3>
+              <address>Nadanpur Mod, Baseri, Dholpur, Rajasthan - 328022, India</address>
+              <a href="https://www.google.com/maps/place/Shri+Sai+Baba+Stone+Industries/@26.7209298,77.5475214,17z/" target="_blank" rel="noreferrer">View on Google Maps ↗</a>
+            </article>
+            <article>
+              <span className="location-type">MANUFACTURING UNIT</span>
+              <h3>Ambika Stone Industries</h3>
+              <address>Rundh ka pura, Sarmathura Road, Bari, Dholpur, Rajasthan - 328021, India</address>
+              <a href="https://www.google.com/maps/search/?api=1&query=Ambika+Stone+Industries+Rundh+ka+pura+Bari+Dholpur+Rajasthan+328021" target="_blank" rel="noreferrer">View on Google Maps ↗</a>
+            </article>
+          </div>
         </div>
-        <div className="contact-page-locations">
-          <article>
-            <span className="location-type">HEAD OFFICE</span>
-            <h3>Shri Sai Baba Stone Industries</h3>
-            <address>Nadanpur Mod, Baseri, Dholpur, Rajasthan - 328022, India</address>
-            <a href="https://www.google.com/maps/place/Shri+Sai+Baba+Stone+Industries/@26.7209298,77.5475214,17z/" target="_blank" rel="noreferrer">View on Google Maps ↗</a>
-          </article>
-          <article>
-            <span className="location-type">MANUFACTURING UNIT</span>
-            <h3>Ambika Stone Industries</h3>
-            <address>Rundh ka pura, Sarmathura Road, Bari, Dholpur, Rajasthan - 328021, India</address>
-            <a href="https://www.google.com/maps/search/?api=1&query=Ambika+Stone+Industries+Rundh+ka+pura+Bari+Dholpur+Rajasthan+328021" target="_blank" rel="noreferrer">View on Google Maps ↗</a>
-          </article>
+        <div className="contact-page-form-panel">
+          <h2>Send an enquiry</h2>
+          <p>Tell us a little about your project and our team will be in touch.</p>
+          <EnquiryForm onSubmit={onSubmit} selectedInterest={selectedInterest} onInterestChange={onInterestChange} selectedProductName={selectedProductName} onProductNameChange={onProductNameChange} formMessage={formMessage} />
         </div>
       </section>
     </>
@@ -323,6 +458,7 @@ function InfrastructurePage() {
   return (
     <>
       <PageHeading
+        variant="infrastructure"
         eyebrow="OUR INFRASTRUCTURE"
         title={<>Built for precision.<br /><em>Powered by people.</em></>}
         description="Meet the facilities and skilled teams supporting every stage of our stone manufacturing."
@@ -336,6 +472,7 @@ function App() {
   const [page, setPage] = useState(() => getPageFromPath(window.location.pathname))
   const [activeFilter, setActiveFilter] = useState('All collections')
   const [menuOpen, setMenuOpen] = useState(false)
+  const [productMenuDismissed, setProductMenuDismissed] = useState(false)
   const [enquiryOpen, setEnquiryOpen] = useState(false)
   const [formMessage, setFormMessage] = useState('')
   const [selectedInterest, setSelectedInterest] = useState('Not sure yet')
@@ -343,6 +480,7 @@ function App() {
   const [selectedCollection, setSelectedCollection] = useState(null)
   const [zoomImage, setZoomImage] = useState(null)
   const [activeFinish, setActiveFinish] = useState('Natural')
+  const [activeCncDesign, setActiveCncDesign] = useState(cncStoneDesigns[0].name)
   useEffect(() => {
     const handlePopState = () => {
       setPage(getPageFromPath(window.location.pathname))
@@ -371,6 +509,7 @@ function App() {
     activeFilter === 'All collections'
       ? collections
       : collections.filter((item) => item.type === activeFilter)
+  const activeCncCategory = cncStoneDesigns.find((item) => item.name === activeCncDesign) || cncStoneDesigns[0]
 
   function handleEnquirySubmit(event) {
     event.preventDefault()
@@ -403,15 +542,27 @@ function App() {
 
   function openCollection(item) { setSelectedCollection(item); setActiveFinish('Natural'); window.scrollTo({ top: 0, behavior: 'smooth' }) }
 
+  function openProductFromNavigation(event, item) {
+    event.preventDefault()
+    window.history.pushState({}, '', '/#collections')
+    setPage('home')
+    setSelectedCollection(item)
+    setActiveFinish('Natural')
+    setProductMenuDismissed(true)
+    closeMenu()
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+  }
+
   function closeMenu() {
     setMenuOpen(false)
   }
 
   function navigatePage(event, nextPage, hash = '') {
     event.preventDefault()
-    const path = nextPage === 'home' ? '/' : `/${nextPage === 'about' ? 'about-us' : nextPage === 'contact' ? 'contact-us' : nextPage}`
+    const path = nextPage === 'home' ? '/' : `/${nextPage === 'about' ? 'about-us' : nextPage === 'team' ? 'our-team' : nextPage === 'contact' ? 'contact-us' : nextPage}`
     window.history.pushState({}, '', `${path}${hash ? `#${hash}` : ''}`)
     setPage(nextPage)
+    setProductMenuDismissed(true)
     setSelectedCollection(null)
     if (nextPage === 'home') setActiveFilter('All collections')
     closeMenu()
@@ -459,17 +610,40 @@ function App() {
             type="button"
             aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'}
             aria-expanded={menuOpen}
-            onClick={() => setMenuOpen(!menuOpen)}
+            onClick={() => { setProductMenuDismissed(false); setMenuOpen(!menuOpen) }}
           >
             <span />
             <span />
           </button>
           <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
             <a href="/" onClick={(event) => navigatePage(event, 'home')}>Home</a>
-            <a href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>Products</a>
-            <a href="/about-us" onClick={(event) => navigatePage(event, 'about')}>About Us</a>
+            <div
+              className={productMenuDismissed ? 'nav-products is-dismissed' : 'nav-products'}
+              onMouseEnter={() => setProductMenuDismissed(false)}
+              onFocusCapture={() => setProductMenuDismissed(false)}
+            >
+              <a className="nav-products-link" href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>Products</a>
+              <div className="product-dropdown">
+                {collections.slice(0, 4).map((item, index) => (
+                  <a href="/#collections" key={item.name} onClick={(event) => openProductFromNavigation(event, item)}>
+                    {['Red', 'Dholpur Beige', 'Bansi Pink', 'Dholpur Pink'][index]}
+                  </a>
+                ))}
+              </div>
+            </div>
+            <div
+              className={productMenuDismissed ? 'nav-company is-dismissed' : 'nav-company'}
+              onMouseEnter={() => setProductMenuDismissed(false)}
+              onFocusCapture={() => setProductMenuDismissed(false)}
+            >
+              <a className="nav-company-link" href="/about-us" onClick={(event) => navigatePage(event, 'about')}>Company</a>
+              <div className="company-dropdown">
+                <a href="/about-us" onClick={(event) => navigatePage(event, 'about')}>About Us</a>
+                <a href="/our-team" onClick={(event) => navigatePage(event, 'team')}>Our Team</a>
+                <a href="/infrastructure" onClick={(event) => navigatePage(event, 'infrastructure')}>Infrastructure</a>
+              </div>
+            </div>
             <a href="/contact-us" onClick={(event) => navigatePage(event, 'contact')}>Contact Us</a>
-            <a href="/infrastructure" onClick={(event) => navigatePage(event, 'infrastructure')}>Infrastructure</a>
             <a className="nav-contact" href="#enquire" onClick={(event) => { event.preventDefault(); closeMenu(); setEnquiryOpen(true) }}>
               Start an enquiry <ArrowIcon />
             </a>
@@ -480,8 +654,17 @@ function App() {
       <main>
         {page === 'about' ? (
           <AboutPage />
+        ) : page === 'team' ? (
+          <OurTeamPage />
         ) : page === 'contact' ? (
-          <ContactPage onEnquiry={() => setEnquiryOpen(true)} />
+          <ContactPage
+            onSubmit={handleEnquirySubmit}
+            selectedInterest={selectedInterest}
+            onInterestChange={setSelectedInterest}
+            selectedProductName={selectedProductName}
+            onProductNameChange={setSelectedProductName}
+            formMessage={formMessage}
+          />
         ) : page === 'infrastructure' ? (
           <InfrastructurePage />
         ) : selectedCollection ? (
@@ -498,7 +681,25 @@ function App() {
                       {[['COLOUR', stone.colour], ['AVAILABILITY', stone.availability], ['EDGES', stone.edges], ['TILE SIZE (cms)', stone.tileSize], ['THICKNESS', stone.thickness], ['SLAB SIZE (cms)', stone.slabSize]].map(([label, value]) => <div className="spec-row" key={label}><dt>{label}</dt><dd>{value}</dd></div>)}
                     </dl></div>
                   </div>
-                  <div className="finish-gallery"><div className="finish-heading"><h3>Surfaces & formats</h3><p>Choose a finish to explore the available look.</p></div><div className="finish-tabs">{stone.finishes.map((finish) => <button type="button" className={activeFinish === finish ? 'active' : ''} key={finish} onClick={() => setActiveFinish(finish)}>{finish}</button>)}</div><div className="finish-image-grid">{[0,1,2].map((n) => <button type="button" key={n} onClick={() => setZoomImage(`https://images.unsplash.com/photo-${['1600607687939-ce8a6c25118c','1600566753086-00f18fb6b3ea','1600607687920-4e2a09cf159d'][n]}?w=1600&q=90`)}><img src={`https://images.unsplash.com/photo-${['1600607687939-ce8a6c25118c','1600566753086-00f18fb6b3ea','1600607687920-4e2a09cf159d'][n]}?w=700&q=80`} alt={`${stone.name} ${activeFinish} placeholder ${n+1}`} /><span>{activeFinish} · View larger</span></button>)}</div></div>
+                  <div className="finish-gallery">
+                    <div className="finish-heading"><h3>Surfaces & formats</h3><p>Choose a finish to explore the available look.</p></div>
+                    <div className="finish-tabs">{stone.finishes.map((finish) => <button type="button" className={activeFinish === finish ? 'active' : ''} key={finish} onClick={() => setActiveFinish(finish)}>{finish}</button>)}</div>
+                    <div className="finish-image-grid">{[0, 1, 2].map((n) => <button type="button" key={n} onClick={() => setZoomImage(`https://images.unsplash.com/photo-${['1600607687939-ce8a6c25118c', '1600566753086-00f18fb6b3ea', '1600607687920-4e2a09cf159d'][n]}?w=1600&q=90`)}><img src={`https://images.unsplash.com/photo-${['1600607687939-ce8a6c25118c', '1600566753086-00f18fb6b3ea', '1600607687920-4e2a09cf159d'][n]}?w=700&q=80`} alt={`${stone.name} ${activeFinish} placeholder ${n + 1}`} /><span>{activeFinish} · View larger</span></button>)}</div>
+                  </div>
+                  <div className="finish-gallery cnc-design-gallery">
+                    <div className="finish-heading"><h3>CNC carved designs</h3><p>Choose a design category available in {stone.name}.</p></div>
+                    <div className="finish-tabs">{cncStoneDesigns.map((design) => <button type="button" className={activeCncDesign === design.name ? 'active' : ''} key={design.name} onClick={() => setActiveCncDesign(design.name)}>{design.name}</button>)}</div>
+                    <div className="craft-gallery-grid cnc-product-grid">{activeCncCategory.products.map((product) => (
+                      <article key={product.name}>
+                        <button type="button" onClick={() => setZoomImage(product.image)}>
+                          <img src={product.image} alt={`${product.name} design inspiration in ${stone.name}`} />
+                          <span>View design ↗</span>
+                        </button>
+                        <h3>{product.name}</h3>
+                        <p>{product.detail}</p>
+                      </article>
+                    ))}</div>
+                  </div>
                 </>
               })() : <>
                 <div className="catalogue-modal-heading"><p className="eyebrow"><span /> HANDCRAFTED ARCHITECTURAL DETAILS</p><h2>{selectedCollection.name}</h2><p>{selectedCollection.detail}</p></div>
@@ -619,7 +820,7 @@ function App() {
           </div>
         </section>
 
-        <InfrastructureContent />
+        <InfrastructureContent compact />
 
         <section className="stats-section" id="testimonials">
           <div className="stats-inner">
@@ -746,35 +947,14 @@ function App() {
               </div>
               <button className="enquiry-modal-close" type="button" aria-label="Close enquiry form" onClick={() => setEnquiryOpen(false)}>×</button>
             </div>
-            <form className="enquiry-form" onSubmit={handleEnquirySubmit}>
-              <div className="form-row">
-                <label><span>Your name <span className="required-mark" aria-hidden="true">*</span></span><input autoComplete="name" name="name" placeholder="How should we address you?" required /></label>
-                <label><span>Company name (optional)</span><input autoComplete="organization" name="company" placeholder="Your company" /></label>
-              </div>
-              <div className="form-row">
-                <label><span>Phone number <span className="required-mark" aria-hidden="true">*</span></span><input autoComplete="tel" name="phone" placeholder="+91" required type="tel" /></label>
-                <label><span>Email address (optional)</span><input autoComplete="email" name="email" placeholder="you@example.com" type="email" /></label>
-              </div>
-              <div className="form-row">
-                <label><span>Project location (optional)</span><input autoComplete="address-level2" name="location" placeholder="City or site location" /></label>
-                <label><span>Quantity or area (optional)</span><input name="quantity" placeholder="Approximate quantity or area" /></label>
-              </div>
-              <label><span>Product category or finish</span>
-                <select name="interest" value={selectedInterest} onChange={(event) => setSelectedInterest(event.target.value)}>
-                  <option>Not sure yet</option><option>Dholpur sandstone</option><option>Polished finish</option><option>Sandblasted finish</option><option>Stone slabs</option><option>Stone jali</option><option>Door mehrabs</option><option>Decorative stonework</option>
-                </select>
-              </label>
-              <label><span>Product name (optional)</span><input name="productName" onChange={(event) => setSelectedProductName(event.target.value)} placeholder="Product or collection name" value={selectedProductName} /></label>
-              <label><span>What are you working on? <span className="required-mark" aria-hidden="true">*</span></span>
-                <select defaultValue="" name="project" required><option disabled value="">Choose a project type</option><option>Home or renovation</option><option>Commercial or hospitality</option><option>Architectural project</option><option>Something else</option></select>
-              </label>
-              <label><span>A few details <span className="required-mark" aria-hidden="true">*</span></span><textarea name="message" placeholder="Tell us about the stone or space you have in mind..." required rows="3" /></label>
-              <div className="form-submit-row">
-                <button className="button button-gold" type="submit">Prepare enquiry <ArrowIcon /></button>
-                <span>Your email app opens; the draft sends only when you choose. * Required fields.</span>
-              </div>
-              {formMessage && <p className="form-message" role="status">{formMessage}</p>}
-            </form>
+            <EnquiryForm
+              onSubmit={handleEnquirySubmit}
+              selectedInterest={selectedInterest}
+              onInterestChange={setSelectedInterest}
+              selectedProductName={selectedProductName}
+              onProductNameChange={setSelectedProductName}
+              formMessage={formMessage}
+            />
           </section>
         </div>
       )}
