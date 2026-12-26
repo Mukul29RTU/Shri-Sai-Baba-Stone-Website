@@ -1,5 +1,7 @@
 import { useEffect, useState } from 'react'
 import './App.css'
+import AdminPortal from './admin/AdminPortal.jsx'
+import { getTelephoneHref, readSiteSettings, SITE_SETTINGS_STORAGE_KEY } from './siteSettings.js'
 
 const dummyStoneImages = [
   'https://images.unsplash.com/photo-1600607687939-ce8a6c25118c?w=1200&q=85',
@@ -410,7 +412,7 @@ function EnquiryForm({ onSubmit, selectedInterest, onInterestChange, selectedPro
   )
 }
 
-function ContactPage({ onSubmit, selectedInterest, onInterestChange, selectedProductName, onProductNameChange, formMessage }) {
+function ContactPage({ onSubmit, selectedInterest, onInterestChange, selectedProductName, onProductNameChange, formMessage, siteSettings }) {
   return (
     <>
       <PageHeading
@@ -424,24 +426,20 @@ function ContactPage({ onSubmit, selectedInterest, onInterestChange, selectedPro
           <div className="contact-page-direct">
             <p className="eyebrow"><span /> GET IN TOUCH</p>
             <h2>We’re here to help.</h2>
-            <a href="tel:+919309046886">+91 93090 46886</a>
-            <a href="tel:+918905802640">+91 89058 02640</a>
-            <a href="mailto:info.saibabastone@gmail.com">info.saibabastone@gmail.com</a>
-            <a className="contact-map-button" href="https://www.google.com/maps/place/Shri+Sai+Baba+Stone+Industries/@26.7209298,77.5475214,17z/" target="_blank" rel="noreferrer">View on Google Maps ↗</a>
+            <a href={getTelephoneHref(siteSettings.primaryPhone)}>{siteSettings.primaryPhone}</a>
+            <a href={getTelephoneHref(siteSettings.secondaryPhone)}>{siteSettings.secondaryPhone}</a>
+            <a href={`mailto:${siteSettings.contactEmail}`}>{siteSettings.contactEmail}</a>
+            <a className="contact-map-button" href={siteSettings.locations[0].mapUrl} target="_blank" rel="noreferrer">View on Google Maps ↗</a>
           </div>
           <div className="contact-page-locations">
-            <article>
-              <span className="location-type">HEAD OFFICE</span>
-              <h3>Shri Sai Baba Stone Industries</h3>
-              <address>Nadanpur Mod, Baseri, Dholpur, Rajasthan - 328022, India</address>
-              <a href="https://www.google.com/maps/place/Shri+Sai+Baba+Stone+Industries/@26.7209298,77.5475214,17z/" target="_blank" rel="noreferrer">View on Google Maps ↗</a>
-            </article>
-            <article>
-              <span className="location-type">MANUFACTURING UNIT</span>
-              <h3>Ambika Stone Industries</h3>
-              <address>Rundh ka pura, Sarmathura Road, Bari, Dholpur, Rajasthan - 328021, India</address>
-              <a href="https://www.google.com/maps/search/?api=1&query=Ambika+Stone+Industries+Rundh+ka+pura+Bari+Dholpur+Rajasthan+328021" target="_blank" rel="noreferrer">View on Google Maps ↗</a>
-            </article>
+            {siteSettings.locations.map((location) => (
+              <article key={location.type}>
+                <span className="location-type">{location.type}</span>
+                <h3>{location.name}</h3>
+                <address>{location.address}</address>
+                <a href={location.mapUrl} target="_blank" rel="noreferrer">View on Google Maps ↗</a>
+              </article>
+            ))}
           </div>
         </div>
         <div className="contact-page-form-panel">
@@ -468,7 +466,8 @@ function InfrastructurePage() {
   )
 }
 
-function App() {
+function WebsiteApp() {
+  const [siteSettings, setSiteSettings] = useState(readSiteSettings)
   const [page, setPage] = useState(() => getPageFromPath(window.location.pathname))
   const [activeFilter, setActiveFilter] = useState('All collections')
   const [menuOpen, setMenuOpen] = useState(false)
@@ -481,6 +480,15 @@ function App() {
   const [zoomImage, setZoomImage] = useState(null)
   const [activeFinish, setActiveFinish] = useState('Natural')
   const [activeCncDesign, setActiveCncDesign] = useState(cncStoneDesigns[0].name)
+
+  useEffect(() => {
+    const handleStorage = (event) => {
+      if (event.key === SITE_SETTINGS_STORAGE_KEY) setSiteSettings(readSiteSettings())
+    }
+    window.addEventListener('storage', handleStorage)
+    return () => window.removeEventListener('storage', handleStorage)
+  }, [])
+
   useEffect(() => {
     const handlePopState = () => {
       setPage(getPageFromPath(window.location.pathname))
@@ -513,11 +521,11 @@ function App() {
 
   function handleEnquirySubmit(event) {
     event.preventDefault()
-    const contactEmail = import.meta.env.VITE_CONTACT_EMAIL
+    const contactEmail = siteSettings.contactEmail
 
     if (!contactEmail) {
       setFormMessage(
-        'Enquiry delivery is not configured yet. Add VITE_CONTACT_EMAIL to your frontend environment to enable email enquiries.',
+        'Enquiry delivery is not configured yet. Add a contact email in Admin Settings to enable email enquiries.',
       )
       return
     }
@@ -582,9 +590,9 @@ function App() {
           <span>CRAFTED IN DHOLPUR, INDIA</span>
         </div>
         <div className="announcement-contact">
-          <a href="tel:+919309046886"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2 16 16 0 0 0 16 16 2 2 0 0 0 2-2v-2l-5-2-2 3a13 13 0 0 1-5-5l3-2-2-5Z"/></svg><span>+91 93090 46886</span></a>
-          <a href="tel:+918905802640"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2 16 16 0 0 0 16 16 2 2 0 0 0 2-2v-2l-5-2-2 3a13 13 0 0 1-5-5l3-2-2-5Z"/></svg><span>+91 89058 02640</span></a>
-          <a href="mailto:info.saibabastone@gmail.com"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>info.saibabastone@gmail.com</span></a>
+          <a href={getTelephoneHref(siteSettings.primaryPhone)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2 16 16 0 0 0 16 16 2 2 0 0 0 2-2v-2l-5-2-2 3a13 13 0 0 1-5-5l3-2-2-5Z"/></svg><span>{siteSettings.primaryPhone}</span></a>
+          <a href={getTelephoneHref(siteSettings.secondaryPhone)}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2 16 16 0 0 0 16 16 2 2 0 0 0-2-2v-2l-5-2-2 3a13 13 0 0 1-5-5l3-2-2-5Z"/></svg><span>{siteSettings.secondaryPhone}</span></a>
+          <a href={`mailto:${siteSettings.contactEmail}`}><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>{siteSettings.contactEmail}</span></a>
         </div>
         <div className="announcement-social" aria-label="Social media links">
           <a href="https://www.instagram.com/" target="_blank" rel="noreferrer" aria-label="Instagram" title="Instagram">
@@ -664,6 +672,7 @@ function App() {
             selectedProductName={selectedProductName}
             onProductNameChange={setSelectedProductName}
             formMessage={formMessage}
+            siteSettings={siteSettings}
           />
         ) : page === 'infrastructure' ? (
           <InfrastructurePage />
@@ -867,18 +876,14 @@ function App() {
           <div className="footer-main">
             <div className="footer-location-group">
               <div className="footer-locations">
-                <div className="footer-location-card">
-                  <span className="location-type">HEAD OFFICE</span>
-                  <h3>Shri Sai Baba Stone Industries</h3>
-                  <p>Nadanpur Mod, Baseri, Dholpur, Rajasthan - 328022, India</p>
-                  <a href="https://www.google.com/maps/place/Shri+Sai+Baba+Stone+Industries/@26.7209298,77.5475214,17z/" target="_blank" rel="noreferrer">VIEW ON GOOGLE MAPS ↗</a>
-                </div>
-                <div className="footer-location-card">
-                  <span className="location-type">MANUFACTURING UNIT</span>
-                  <h3>Ambika Stone Industries</h3>
-                  <p>Rundh ka pura, Sarmathura Road, Bari, Dholpur, Rajasthan - 328021, India</p>
-                  <a href="https://www.google.com/maps/search/?api=1&query=Ambika+Stone+Industries+Rundh+ka+pura+Bari+Dholpur+Rajasthan+328021" target="_blank" rel="noreferrer">VIEW ON GOOGLE MAPS ↗</a>
-                </div>
+                {siteSettings.locations.map((location) => (
+                  <div className="footer-location-card" key={location.type}>
+                    <span className="location-type">{location.type}</span>
+                    <h3>{location.name}</h3>
+                    <p>{location.address}</p>
+                    <a href={location.mapUrl} target="_blank" rel="noreferrer">VIEW ON GOOGLE MAPS ↗</a>
+                  </div>
+                ))}
               </div>
             </div>
 
@@ -903,10 +908,10 @@ function App() {
 
             <div className="footer-column footer-contact">
               <span className="footer-column-heading">CONTACT</span>
-              <a href="tel:+919309046886"><svg className="footer-contact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2 16 16 0 0 0 16 16 2 2 0 0 0 2-2v-2l-5-2-2 3a13 13 0 0 1-5-5l3-2-2-5Z"/></svg><span>+91 93090 46886</span></a>
-              <a href="tel:+918905802640"><svg className="footer-contact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2 16 16 0 0 0 16 16 2 2 0 0 0 2-2v-2l-5-2-2 3a13 13 0 0 1-5-5l3-2-2-5Z"/></svg><span>+91 89058 02640</span></a>
+              <a href={getTelephoneHref(siteSettings.primaryPhone)}><svg className="footer-contact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2 16 16 0 0 0 16 16 2 2 0 0 0 2-2v-2l-5-2-2 3a13 13 0 0 1-5-5l3-2-2-5Z"/></svg><span>{siteSettings.primaryPhone}</span></a>
+              <a href={getTelephoneHref(siteSettings.secondaryPhone)}><svg className="footer-contact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2 16 16 0 0 0 16 16 2 2 0 0 0-2-2v-2l-5-2-2 3a13 13 0 0 1-5-5l3-2-2-5Z"/></svg><span>{siteSettings.secondaryPhone}</span></a>
               <span className="footer-contact-label footer-email-label">EMAIL</span>
-              <a href="mailto:info.saibabastone@gmail.com"><svg className="footer-contact-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>info.saibabastone@gmail.com</span></a>
+              <a href={`mailto:${siteSettings.contactEmail}`}><svg className="footer-contact-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m4 7 8 6 8-6"/></svg><span>{siteSettings.contactEmail}</span></a>
               <button className="footer-enquiry-link" type="button" onClick={() => setEnquiryOpen(true)}>SEND AN ENQUIRY <span>↗</span></button>
             </div>
           </div>
@@ -960,6 +965,10 @@ function App() {
       )}
     </>
   )
+}
+
+function App() {
+  return window.location.pathname.startsWith('/admin') ? <AdminPortal /> : <WebsiteApp />
 }
 
 export default App
