@@ -1,0 +1,411 @@
+.admin-shell button,
+.admin-auth button,
+.admin-modal button {
+  font: inherit;
+}
+
+.admin-brand img,
+.admin-auth-mobile-brand img {
+  width: 39px;
+  height: 39px;
+}
+
+.admin-brand span,
+.admin-auth-mobile-brand span {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.25;
+}
+
+.admin-brand strong,
+.admin-auth-mobile-brand strong {
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 17px;
+  font-weight: 600;
+  letter-spacing: 1.15px;
+}
+
+.admin-brand small,
+.admin-auth-mobile-brand small {
+  margin-top: 3px;
+  color: var(--admin-muted);
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 2px;
+}
+
+.admin-auth {
+  min-height: 100vh;
+  display: grid;
+  grid-template-columns: minmax(340px, .94fr) minmax(470px, 1.06fr);
+  background: #fff;
+  color: #302418;
+  font-family: 'Manrope', 'Segoe UI', sans-serif;
+}
+
+.admin-auth-story {
+  min-height: 100vh;
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  overflow: hidden;
+  padding: 30px clamp(30px, 5vw, 72px) 24px;
+  background: linear-gradient(180deg, rgba(38, 27, 17, .35), rgba(37, 24, 13, .87)), url('/images/carved-sandstone-courtyard.jpg') center / cover;
+  color: #fff;
+}
+
+.admin-auth-story::after {
+  position: absolute;
+  right: -140px;
+  bottom: 90px;
+  width: 350px;
+  height: 350px;
+  border: 1px solid rgba(238, 212, 166, .16);
+  border-radius: 50%;
+  content: '';
+  box-shadow: 0 0 0 33px rgba(238, 212, 166, .035), 0 0 0 67px rgba(238, 212, 166, .03);
+}
+
+.admin-auth-brand {
+  position: relative;
+  z-index: 1;
+  margin: 0;
+  color: white;
+}
+
+.admin-auth-brand small {
+  color: rgba(255, 255, 255, .72);
+}
+
+.admin-auth-copy {
+  position: relative;
+  z-index: 1;
+  max-width: 470px;
+  margin: auto 0;
+  padding: 80px 0 30px;
+}
+
+.admin-auth-copy > .admin-overline {
+  color: #e3c488;
+}
+
+.admin-auth-copy h1 {
+  margin: 17px 0 13px;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(50px, 6vw, 78px);
+  font-weight: 400;
+  letter-spacing: -1.3px;
+  line-height: .94;
+}
+
+.admin-auth-copy h1 em,
+.admin-auth-form-wrap h2 em {
+  color: #ddbf86;
+  font-weight: 400;
+}
+
+.admin-auth-copy > p {
+  max-width: 385px;
+  margin: 0;
+  color: rgba(255, 255, 255, .77);
+  font-size: 12px;
+  line-height: 1.9;
+}
+
+.admin-auth-quote {
+  margin-top: 64px;
+  padding-left: 15px;
+  border-left: 1px solid rgba(229, 197, 139, .72);
+}
+
+.admin-auth-quote > span {
+  color: #e3c488;
+  font-family: Georgia, serif;
+  font-size: 32px;
+  line-height: .9;
+}
+
+.admin-auth-quote p {
+  margin: 2px 0 7px;
+  color: rgba(255,255,255,.94);
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 21px;
+  font-style: italic;
+}
+
+.admin-auth-quote small {
+  color: #dfc48e;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: 1.3px;
+}
+
+.admin-auth-foot {
+  position: relative;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  color: rgba(255, 255, 255, .65);
+  font-size: 8px;
+}
+
+.admin-auth-foot span:last-child {
+  letter-spacing: 1px;
+}
+
+.admin-auth-panel {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  padding: 55px 36px;
+}
+
+.admin-auth-form-wrap {
+  width: min(100%, 390px);
+}
+
+.admin-auth-mobile-brand {
+  display: none;
+}
+
+.admin-auth-form-wrap > .admin-overline {
+  color: #a38665;
+}
+
+.admin-auth-form-wrap h2 {
+  margin: 12px 0 7px;
+  color: #332619;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 46px;
+  font-weight: 500;
+  letter-spacing: -.6px;
+  line-height: .98;
+}
+
+.admin-auth-form-wrap h2 em {
+  color: #a27c55;
+}
+
+.admin-auth-subtitle {
+  margin: 0;
+  color: #8f8375;
+  font-size: 10px;
+}
+
+.admin-auth-form {
+  display: grid;
+  gap: 16px;
+  margin-top: 28px;
+}
+
+.admin-auth-form > label {
+  display: grid;
+  gap: 7px;
+  color: #5c4e40;
+  font-size: 10px;
+  font-weight: 750;
+}
+
+.admin-auth-inline {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: -5px;
+}
+
+.admin-auth-inline > button,
+.admin-auth-switch button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #8b633e;
+  cursor: pointer;
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.admin-auth-submit {
+  width: 100%;
+  min-height: 43px;
+  justify-content: space-between;
+  margin-top: 3px;
+  padding: 0 14px;
+  font-size: 10px;
+}
+
+.admin-auth-submit span {
+  font-size: 16px;
+  font-weight: 400;
+}
+
+.admin-auth-switch {
+  margin-top: 22px;
+  color: #8d8275;
+  font-size: 9px;
+  text-align: center;
+}
+
+.admin-auth-switch button {
+  margin-left: 3px;
+}
+
+.admin-auth-disclaimer {
+  margin: 27px 0 0;
+  color: #aa9f92;
+  font-size: 8px;
+  text-align: center;
+}
+
+.admin-auth {
+  color: var(--admin-ink);
+  font-family: Arial, Helvetica, sans-serif;
+  background: #f5f6f7;
+}
+
+.admin-shell h1,
+.admin-shell h2,
+.admin-shell h3,
+.admin-auth h1,
+.admin-auth h2 {
+  font-family: Arial, Helvetica, sans-serif;
+  font-style: normal;
+}
+
+.admin-brand strong,
+.admin-auth-mobile-brand strong,
+.admin-page-heading h1,
+.admin-stat-card > strong,
+.admin-auth-copy h1,
+.admin-auth-form-wrap h2,
+.admin-auth-quote p,
+.admin-product-body h2,
+.admin-live-preview h3,
+.admin-modal-heading h2,
+.admin-chart-summary strong {
+  font-family: Arial, Helvetica, sans-serif;
+  letter-spacing: 0;
+}
+
+.admin-brand strong,
+.admin-auth-mobile-brand strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.admin-brand small,
+.admin-auth-mobile-brand small {
+  letter-spacing: 1.2px;
+}
+
+.admin-auth-story {
+  padding: 30px clamp(30px, 4vw, 56px) 22px;
+  background: #eef1f3;
+  color: #252a30;
+}
+
+.admin-auth-story::after {
+  display: none;
+}
+
+.admin-auth-brand,
+.admin-auth-brand:hover {
+  color: #252a30;
+}
+
+.admin-auth-brand small {
+  color: #6b747c;
+}
+
+.admin-auth-copy {
+  max-width: 410px;
+  padding: 35px 0;
+}
+
+.admin-auth-copy > .admin-overline {
+  color: #69737c;
+}
+
+.admin-auth-copy h1 {
+  margin: 15px 0 12px;
+  color: #252a30;
+  font-size: clamp(34px, 4vw, 48px);
+  font-weight: 700;
+  line-height: 1.12;
+}
+
+.admin-auth-copy h1 em,
+.admin-auth-form-wrap h2 em {
+  color: #69737c;
+  font-style: normal;
+}
+
+.admin-auth-copy > p {
+  color: #59636d;
+  font-size: 13px;
+  line-height: 1.7;
+}
+
+.admin-auth-quote {
+  display: none;
+}
+
+.admin-auth-foot {
+  color: #68727b;
+  font-size: 10px;
+}
+
+.admin-auth-panel {
+  background: #fff;
+}
+
+.admin-auth-form-wrap > .admin-overline {
+  color: #68727b;
+}
+
+.admin-auth-form-wrap h2 {
+  margin: 10px 0 8px;
+  color: #252a30;
+  font-size: 32px;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+.admin-auth-subtitle {
+  color: #68727b;
+  font-size: 12px;
+}
+
+.admin-auth-form {
+  gap: 14px;
+  margin-top: 24px;
+}
+
+.admin-auth-form > label {
+  color: #46505a;
+  font-size: 11px;
+}
+
+.admin-auth-inline > button,
+.admin-auth-switch button {
+  color: #4c5964;
+  font-size: 10px;
+}
+
+.admin-auth-submit {
+  min-height: 42px;
+  border-radius: 5px;
+  font-size: 12px;
+}
+
+.admin-auth-switch {
+  color: #68727b;
+  font-size: 10px;
+}
+
+.admin-auth-disclaimer {
+  color: #7a838c;
+  font-size: 9px;
+}
+

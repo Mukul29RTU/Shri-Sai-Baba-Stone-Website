@@ -1,0 +1,253 @@
+.admin-status-dot,
+.admin-preview-live i {
+  width: 7px;
+  height: 7px;
+  display: inline-block;
+  border-radius: 50%;
+  background: #6e9970;
+  box-shadow: 0 0 0 3px #e6f0e5;
+}
+
+.admin-products-grid {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 15px;
+}
+
+.admin-product-card {
+  overflow: hidden;
+  border: 1px solid #ece7df;
+  border-radius: 9px;
+  background: white;
+}
+
+.admin-product-image {
+  position: relative;
+  height: 165px;
+  overflow: hidden;
+  background: #eee8de;
+}
+
+.admin-product-image > img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 240ms ease;
+}
+
+.admin-product-card:hover .admin-product-image > img {
+  transform: scale(1.035);
+}
+
+.admin-product-status {
+  position: absolute;
+  top: 10px;
+  left: 10px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 8px;
+  border-radius: 99px;
+  background: rgba(255,255,255,.94);
+  color: #64805f;
+  font-size: 8px;
+  font-weight: 750;
+}
+
+.admin-product-status i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.admin-product-status.draft { color: #a17a4d; }
+
+.admin-product-image > button {
+  position: absolute;
+  top: 8px;
+  right: 9px;
+  width: 27px;
+  height: 27px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255,255,255,.92);
+  color: #584a3a;
+  cursor: pointer;
+}
+
+.admin-product-body {
+  padding: 13px 14px 12px;
+}
+
+.admin-product-category {
+  color: #a08a71;
+  font-size: 8px;
+  font-weight: 750;
+  letter-spacing: .55px;
+  text-transform: uppercase;
+}
+
+.admin-product-body h2 {
+  min-height: 35px;
+  margin: 5px 0 11px;
+  color: #443628;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 20px;
+  font-weight: 600;
+  line-height: 1.1;
+}
+
+.admin-product-meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding-top: 9px;
+  border-top: 1px solid #f1ede7;
+  color: #998e80;
+  font-size: 8px;
+}
+
+.admin-product-meta button {
+  padding: 4px 8px;
+  border: 1px solid #eae3d9;
+  border-radius: 4px;
+  background: white;
+  color: #75583c;
+  cursor: pointer;
+  font-size: 8px;
+  font-weight: 700;
+}
+
+.admin-edit-card textarea {
+  min-height: 96px;
+}
+
+.admin-editor-note {
+  display: flex;
+  gap: 9px;
+  margin-top: 18px;
+  padding: 11px;
+  border-radius: 6px;
+  background: #f9f5ee;
+  color: #8c6c49;
+}
+
+.admin-editor-note > span {
+  color: #b08a5f;
+}
+
+.admin-editor-note p {
+  margin: 0;
+  font-size: 9px;
+  line-height: 1.6;
+}
+
+.admin-preview-live {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  color: #799071;
+  font-size: 8px;
+  font-weight: 800;
+  letter-spacing: .6px;
+}
+
+.admin-preview-live i {
+  width: 6px;
+  height: 6px;
+  box-shadow: 0 0 0 2px #e6f0e5;
+}
+
+.admin-live-preview {
+  position: relative;
+  min-height: 345px;
+  display: flex;
+  align-items: flex-end;
+  overflow: hidden;
+  margin-top: 15px;
+  border-radius: 6px;
+  background: #4c3c2d;
+}
+
+.admin-live-preview > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.admin-live-preview::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  background: linear-gradient(0deg, rgba(32, 24, 16, .88), rgba(32, 24, 16, .04) 100%);
+}
+
+.admin-live-preview > div {
+  position: relative;
+  z-index: 1;
+  padding: 22px;
+  color: white;
+}
+
+.admin-live-preview > div > span {
+  color: #e4c477;
+  font-size: 7px;
+  font-weight: 800;
+  letter-spacing: 1.5px;
+}
+
+.admin-live-preview h3 {
+  margin: 8px 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: clamp(25px, 3vw, 38px);
+  font-weight: 500;
+  line-height: 1.02;
+}
+
+.admin-live-preview p {
+  max-width: 360px;
+  margin: 0 0 12px;
+  color: rgba(255,255,255,.82);
+  font-size: 9px;
+}
+
+.admin-live-preview button {
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: #f2d695;
+  font-size: 9px;
+}
+
+.admin-stat-card,
+.admin-card,
+.admin-product-card {
+  border-color: #e2e5e9;
+  border-radius: 6px;
+  box-shadow: none;
+}
+
+.admin-products-grid {
+  gap: 12px;
+}
+
+.admin-product-body h2 {
+  color: #333a40;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.admin-product-category {
+  color: #68737d;
+  letter-spacing: .4px;
+}
+
+.admin-product-meta button {
+  border-color: #dfe3e7;
+  border-radius: 4px;
+  color: #4c5660;
+}
+

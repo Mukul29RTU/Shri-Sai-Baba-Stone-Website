@@ -1,0 +1,65 @@
+import { collections, filters, stoneApplications } from '../data/siteData.js'
+import { ArrowIcon } from './Icons.jsx'
+import { AboutContent, InfrastructureContent } from './SharedSections.jsx'
+
+export function HomePage({ activeFilter, setActiveFilter, openCollection, navigatePage }) {
+  const visibleCollections = activeFilter === 'All collections' ? collections : collections.filter((item) => item.type === activeFilter)
+
+  return (
+    <>
+      <section className="hero-section" id="home">
+        <div className="hero-copy">
+          <p className="eyebrow"><span /> THE SOUL OF STONE</p>
+          <h1>Grounded in heritage.<br /><em>Made to endure.</em></h1>
+          <p className="hero-description">Dholpur stone and architectural details, shaped with care for spaces that feel like they have always belonged.</p>
+          <div className="hero-actions"><a className="button button-dark" href="#collections">Explore our collections <ArrowIcon /></a><a className="text-link" href="/about-us" onClick={(event) => navigatePage(event, 'about')}>A little about us <span>↓</span></a></div>
+        </div>
+        <div className="hero-visual"><div className="hero-image-wrap"><img src="/images/carved-sandstone-courtyard.jpg" alt="Carved sandstone courtyard with arches and detailed stone columns" fetchPriority="high" /></div><span className="hero-caption">A PLACE OF QUIET BEAUTY</span></div>
+      </section>
+
+      <section className="collections-band stone-grain" id="collections">
+        <div className="collections-section section-shell">
+          <div className="section-heading"><div><p className="eyebrow"><span /> THE COLLECTION</p><h2>Stone, in all <em>its expressions.</em></h2></div></div>
+          <div className="collection-toolbar">
+            <span>EXPLORE BY COLLECTION</span>
+            <div className="filter-list" role="group" aria-label="Filter collections">
+              {filters.map((filter) => <button className={activeFilter === filter ? 'filter-button active' : 'filter-button'} key={filter} type="button" aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>)}
+            </div>
+          </div>
+          <div className="collection-grid">
+            {visibleCollections.map((item) => (
+              <article className="collection-card" key={item.name}>
+                <a className="collection-image" href="#enquire" aria-label={`Enquire about ${item.name}`} onClick={(event) => { event.preventDefault(); openCollection(item) }}><img src={item.image} alt={item.imageAlt} loading="lazy" /><span className="card-arrow"><ArrowIcon diagonal /></span></a>
+                <div className="collection-card-copy"><div><span className="card-tag">{item.tag}</span><h3>{item.name}</h3><p>{item.detail}</p></div><a href="#enquire" className="card-link" aria-label={`Ask about ${item.name}`} onClick={(event) => { event.preventDefault(); openCollection(item) }}><ArrowIcon diagonal /></a></div>
+              </article>
+            ))}
+          </div>
+        </div>
+      </section>
+
+      <AboutContent />
+
+      <section className="craft-section stone-grain" id="applications">
+        <div className="craft-top"><div><p className="eyebrow"><span /> STONE FOR YOUR SPACE </p><h2>A natural fit for <em>every space.</em></h2></div></div>
+        <div className="stone-use-grid">
+          {stoneApplications.map((application) => <article className="stone-use-card" key={application.title}><div className="stone-use-image-wrap"><img src={application.image} alt={application.imageAlt} loading="lazy" /></div><div className="stone-use-copy"><h3>{application.title}</h3><p>{application.detail}</p></div></article>)}
+        </div>
+      </section>
+
+      <InfrastructureContent compact />
+
+      <section className="stats-section" id="testimonials">
+        <div className="stats-inner">
+          <div className="stats-heading"><p className="eyebrow"><span /> OUR JOURNEY IN NUMBERS</p><h2>Experience you can trust.<br /><em>Strength you can count on.</em></h2></div>
+          <div className="stats-grid">
+            <article className="stat-card stat-card-featured"><span className="stat-number">15<span>+</span></span><span className="stat-label">Years of experience</span><span className="stat-detail">Established in 2010</span></article>
+            <article className="stat-card"><span className="stat-number">XX<span>+</span></span><span className="stat-label">Clients served</span><span className="stat-detail">Across projects and locations</span></article>
+            <article className="stat-card"><span className="stat-number">XX<span>%</span></span><span className="stat-label">Client satisfaction</span><span className="stat-detail">Replace with verified rate</span></article>
+            <article className="stat-card"><span className="stat-number">XX<span>+</span></span><span className="stat-label">Production</span><span className="stat-detail">Add capacity and unit</span></article>
+            <article className="stat-card"><span className="stat-number">XX<span>+</span></span><span className="stat-label">Skilled workforce</span><span className="stat-detail">Craftsmanship in every detail</span></article>
+          </div>
+        </div>
+      </section>
+    </>
+  )
+}

@@ -1,0 +1,156 @@
+.admin-edit-card label,
+.admin-modal label,
+.admin-settings-card > label {
+  display: grid;
+  gap: 6px;
+  margin-top: 17px;
+  color: #635749;
+  font-size: 9px;
+  font-weight: 750;
+}
+
+.admin-edit-card input,
+.admin-edit-card textarea,
+.admin-modal input,
+.admin-modal textarea,
+.admin-modal select,
+.admin-settings-card > label input {
+  width: 100%;
+  min-height: 37px;
+  padding: 9px 10px;
+  border: 1px solid #eae4dc;
+  border-radius: 5px;
+  outline-color: #b89a77;
+  background: white;
+  color: #493c2e;
+  font: inherit;
+  font-size: 10px;
+  font-weight: 450;
+  resize: vertical;
+}
+
+.admin-toast {
+  position: fixed;
+  right: 22px;
+  bottom: 22px;
+  z-index: 100;
+  min-height: 46px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  padding: 8px 11px;
+  border: 1px solid #e9e3da;
+  border-radius: 7px;
+  background: #fff;
+  box-shadow: 0 8px 30px rgba(44, 32, 18, .12);
+  color: #5e5041;
+  font-size: 10px;
+}
+
+.admin-toast > span {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #edf3ea;
+  color: #62805b;
+}
+
+.admin-toast > button {
+  width: 22px;
+  height: 22px;
+  display: grid;
+  place-items: center;
+  margin-left: 8px;
+  border: 0;
+  background: transparent;
+  color: #998d7f;
+  cursor: pointer;
+}
+
+.admin-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: grid;
+  place-items: center;
+  padding: 20px;
+  background: rgba(38, 29, 20, .46);
+}
+
+.admin-modal {
+  width: min(100%, 440px);
+  padding: 22px;
+  border: 1px solid #eee8de;
+  border-radius: 10px;
+  background: white;
+  box-shadow: 0 20px 60px rgba(32, 23, 13, .2);
+}
+
+.admin-modal-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 18px;
+}
+
+.admin-modal-heading h2 {
+  margin: 4px 0 0;
+  font-family: 'Cormorant Garamond', Georgia, serif;
+  font-size: 29px;
+  font-weight: 600;
+}
+
+.admin-modal-heading > button {
+  width: 29px;
+  height: 29px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 5px;
+  background: #f6f3ee;
+  color: #75695a;
+  cursor: pointer;
+}
+
+.admin-modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 22px;
+  padding-top: 15px;
+  border-top: 1px solid #f0ece6;
+}
+
+.admin-edit-card input,
+.admin-edit-card textarea,
+.admin-modal input,
+.admin-modal textarea,
+.admin-modal select,
+.admin-settings-card > label input,
+.admin-contact-fields input,
+.admin-location-fieldset input,
+.admin-location-fieldset textarea {
+  border-color: #dfe3e7;
+  border-radius: 5px;
+  color: #333a40;
+  font-size: 11px;
+}
+
+.admin-toast {
+  border-color: #dfe3e7;
+  border-radius: 6px;
+  color: #3f4850;
+}
+
+.admin-modal {
+  border-color: #e2e5e9;
+  border-radius: 7px;
+}
+
+.admin-modal-heading h2 {
+  font-size: 22px;
+  font-weight: 700;
+}
+

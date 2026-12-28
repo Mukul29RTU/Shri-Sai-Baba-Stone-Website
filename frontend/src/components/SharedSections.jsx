@@ -1,0 +1,73 @@
+import { infrastructureUnits, teamMembers } from '../data/siteData.js'
+
+export function BrandMark({ onClick }) {
+  return (
+    <a className="brand" href="/" onClick={onClick} aria-label="Shri Sai Baba Stone Industries home">
+      <span className="brand-mark" aria-hidden="true"><img src="/logo.png" alt="" /></span>
+      <span className="brand-copy"><strong>SHRI SAI BABA</strong><span>STONE INDUSTRIES</span></span>
+    </a>
+  )
+}
+
+export function PageHeading({ eyebrow, title, description, variant = 'default' }) {
+  return (
+    <section className={`content-page-heading content-page-heading--${variant} stone-grain`}>
+      <p className="eyebrow"><span /> {eyebrow}</p>
+      <h1>{title}</h1>
+      <p>{description}</p>
+    </section>
+  )
+}
+
+export function AboutContent({ compact = false }) {
+  return (
+    <section className={`story-section stone-grain${compact ? ' about-page-story' : ''}`} id="story">
+      <div className="story-image">
+        <img src="/images/sandstone-palace.jpg" alt="Traditional Indian sandstone architecture with carved arches and detailed stonework" loading="lazy" />
+        <span className="story-image-caption">NATURAL DHOLPUR STONE — MADE FOR ARCHITECTURE</span>
+      </div>
+      <div className="story-copy">
+        <p className="eyebrow"><span /> ABOUT US</p>
+        <h2>Dholpur sandstone.<br /><em>Crafted for architecture.</em></h2>
+        <p className="story-body">Shri Sai Baba Stone Industries is a Dholpur sandstone manufacturer and supplier in India. Since 1995, we have brought the natural warmth and character of Indian sandstone to residential, commercial and architectural projects. Our range includes Dholpur Beige, Dholpur Pink, Agra Red, Bansi Pink and White Mint, alongside stone jali, door mehrabs, 3D wall tile and made-to-order architectural details.</p>
+        <div className="story-subcontractor"><span className="story-subcontractor-label">FOR BUILDERS &amp; SUBCONTRACTORS</span><p>We support contractors, builders and project teams with stone material supply, custom sizes and finishes, fabrication coordination and planned dispatches. Share your drawings, BOQ or site requirements to discuss a suitable supply or subcontract scope.</p></div>
+      </div>
+    </section>
+  )
+}
+
+export function InfrastructureContent({ compact = false }) {
+  return (
+    <section className={`infrastructure-section ${compact ? 'infrastructure-home-section' : 'infrastructure-page-section'}`} id="infrastructure">
+      <div className="infrastructure-inner">
+        <div className="infrastructure-heading"><div><p className="eyebrow"><span /> OUR INFRASTRUCTURE</p><h2>Built for precision. <em>Powered by people.</em></h2></div></div>
+        <div className="infrastructure-grid">
+          {infrastructureUnits.map((unit) => (
+            <article className="infrastructure-card" key={unit.name}>
+              <div className="infrastructure-image-wrap"><img src={unit.image} alt={unit.imageAlt} loading="lazy" /></div>
+              {!compact && <div className="infrastructure-card-copy"><h3>{unit.name}</h3><p>{unit.detail}</p></div>}
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
+
+export function TeamContent() {
+  return (
+    <section className="infrastructure-section team-section" id="our-team">
+      <div className="infrastructure-inner">
+        <div className="infrastructure-heading"><div><p className="eyebrow"><span /> OUR TEAM</p><h2>People behind <em>the craft.</em></h2></div><p>Meet the people behind our stone craftsmanship, manufacturing and project support.</p></div>
+        <div className="team-grid">
+          {teamMembers.map((member) => (
+            <article className="team-card" key={member.name}>
+              <img src={member.image} alt={`Placeholder portrait for ${member.name}`} loading="lazy" />
+              <div className="team-card-copy"><h3>{member.name}</h3><p className="team-designation">{member.designation}</p><p>Email: {member.email}</p><p>Contact: {member.contact}</p></div>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}
