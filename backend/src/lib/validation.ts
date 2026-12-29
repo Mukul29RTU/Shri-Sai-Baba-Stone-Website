@@ -43,10 +43,34 @@ export const updateInquirySchema = z.object({
   notes: z.string().trim().max(2000).optional(),
 })
 
-const galleryItemSchema = z.object({
+const mediaItemSchema = z.object({
   url: imageUrlSchema,
-  publicId: z.string().trim().max(240).optional(),
+  publicId: z.string().trim().max(240).nullable().optional(),
   caption: z.string().trim().max(160).optional(),
+})
+
+const surfaceSchema = z.object({
+  name: z.string().trim().min(1, 'Surface name is required').max(60),
+  images: z.array(mediaItemSchema).max(20).optional().default([]),
+})
+
+const cncItemSchema = z.object({
+  name: z.string().trim().min(1, 'Design name is required').max(120),
+  detail: z.string().trim().max(400).optional().default(''),
+  image: imageUrlSchema.optional().default(''),
+  imagePublicId: z.string().trim().max(240).nullable().optional(),
+})
+
+const cncCategorySchema = z.object({
+  name: z.string().trim().min(1, 'Category name is required').max(80),
+  products: z.array(cncItemSchema).max(30).optional().default([]),
+})
+
+const galleryCardSchema = z.object({
+  name: z.string().trim().min(1, 'Item name is required').max(120),
+  detail: z.string().trim().max(400).optional().default(''),
+  image: imageUrlSchema.optional().default(''),
+  imagePublicId: z.string().trim().max(240).nullable().optional(),
 })
 
 export const createProductSchema = z.object({
@@ -68,7 +92,9 @@ export const createProductSchema = z.object({
   thickness: z.string().trim().max(200).nullable().optional().default(null),
   slabSize: z.string().trim().max(200).nullable().optional().default(null),
   finishes: z.array(z.string().trim().min(1).max(60)).max(20).optional().default([]),
-  gallery: z.array(galleryItemSchema).max(20).optional().default([]),
+  surfaces: z.array(surfaceSchema).max(16).optional().default([]),
+  cncDesigns: z.array(cncCategorySchema).max(16).optional().default([]),
+  galleryItems: z.array(galleryCardSchema).max(30).optional().default([]),
   status: z.enum(['Published', 'Draft']).optional().default('Draft'),
   sortOrder: z.number().int().min(0).max(9999).optional().default(0),
 })

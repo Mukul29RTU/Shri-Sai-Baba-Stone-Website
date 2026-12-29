@@ -28,6 +28,42 @@ export type AppEnv = {
   Variables: AppVariables
 }
 
+export interface ProductMediaItem {
+  url: string
+  publicId?: string | null
+  caption?: string
+}
+
+export interface ProductSurface {
+  name: string
+  images: ProductMediaItem[]
+}
+
+export interface ProductCncItem {
+  name: string
+  detail: string
+  image: string
+  imagePublicId?: string | null
+}
+
+export interface ProductCncCategory {
+  name: string
+  products: ProductCncItem[]
+}
+
+export interface ProductGalleryItem {
+  name: string
+  detail: string
+  image: string
+  imagePublicId?: string | null
+}
+
+export interface ProductDetailsBundle {
+  surfaces: ProductSurface[]
+  cncDesigns: ProductCncCategory[]
+  items: ProductGalleryItem[]
+}
+
 export interface ProductRow {
   id: number
   slug: string

@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { createSignedUpload, destroyCloudinaryAsset } from '../lib/cloudinary.js'
 import {
+  collectProductPublicIds,
   DEFAULT_CONTACT_SETTINGS,
   DEFAULT_CONTENT_SETTINGS,
   DEFAULT_JOURNEY_STATS,
@@ -9,6 +10,7 @@ import {
   formatProduct,
   formatTeamMember,
   getSetting,
+  serializeProductDetails,
   setSetting,
   slugify,
 } from '../lib/db.js'
@@ -186,6 +188,15 @@ adminRoutes.post('/products', async (c) => {
   const slug = existingSlug ? `${baseSlug}-${Date.now().toString(36)}` : baseSlug
 
   const detail = input.detail || input.description || ''
+  const finishesToStore = input.finishes.length > 0
+    ? input.finishes
+    : input.surfaces.map((s) => s.name)
+  const galleryJson = serializeProductDetails({
+    surfaces: input.surfaces,
+    cncDesigns: input.cncDesigns,
+    galleryItems: input.galleryItems,
+  })
+
   const created = await c.env.DB.prepare(
     `INSERT INTO products (
       slug, name, category, collection_type, enquiry_category, tag, detail,
@@ -211,8 +222,8 @@ adminRoutes.post('/products', async (c) => {
       input.tileSize,
       input.thickness,
       input.slabSize,
-      JSON.stringify(input.finishes),
-      JSON.stringify(input.gallery),
+      JSON.stringify(finishesToStore),
+      galleryJson,
       input.status,
       input.sortOrder,
     )
@@ -245,6 +256,25 @@ adminRoutes.patch('/products/:id', async (c) => {
   const input = parsed.data
   const nextImagePublicId =
     input.imagePublicId !== undefined ? input.imagePublicId : existing.image_public_id
+
+  const nextGalleryJson =
+    input.surfaces !== undefined || input.cncDesigns !== undefined || input.galleryItems !== undefined
+      ? serializeProductDetails(
+          {
+            surfaces: input.surfaces,
+            cncDesigns: input.cncDesigns,
+            galleryItems: input.galleryItems,
+          },
+          existing.gallery_json,
+        )
+      : existing.gallery_json
+
+  const nextFinishesJson =
+    input.finishes !== undefined
+      ? JSON.stringify(input.finishes)
+      : input.surfaces !== undefined
+        ? JSON.stringify(input.surfaces.map((s) => s.name))
+        : existing.finishes_json
 
   const updated = await c.env.DB.prepare(
     `UPDATE products SET
@@ -287,24 +317,26 @@ adminRoutes.patch('/products/:id', async (c) => {
       input.tileSize !== undefined ? input.tileSize : existing.tile_size,
       input.thickness !== undefined ? input.thickness : existing.thickness,
       input.slabSize !== undefined ? input.slabSize : existing.slab_size,
-      input.finishes !== undefined ? JSON.stringify(input.finishes) : existing.finishes_json,
-      input.gallery !== undefined ? JSON.stringify(input.gallery) : existing.gallery_json,
+      nextFinishesJson,
+      nextGalleryJson,
       input.status ?? existing.status,
       input.sortOrder ?? existing.sort_order,
       idParam,
     )
     .first<ProductRow>()
 
-  // Clean up previous Cloudinary image if replaced
-  if (
-    existing.image_public_id &&
-    input.imagePublicId !== undefined &&
-    existing.image_public_id !== input.imagePublicId
-  ) {
-    try {
-      await destroyCloudinaryAsset(c.env, existing.image_public_id, 'image')
-    } catch (error) {
-      console.warn('Could not destroy replaced Cloudinary asset:', error)
+  // Clean up any Cloudinary images removed when updating this product
+  if (updated) {
+    const oldIds = collectProductPublicIds(existing)
+    const newIdSet = new Set(collectProductPublicIds(updated))
+    for (const oldId of oldIds) {
+      if (!newIdSet.has(oldId)) {
+        try {
+          await destroyCloudinaryAsset(c.env, oldId, 'image')
+        } catch (error) {
+          console.warn('Could not destroy removed Cloudinary asset:', error)
+        }
+      }
     }
   }
 
@@ -317,9 +349,9 @@ adminRoutes.delete('/products/:id', async (c) => {
     return c.json({ error: 'Invalid product id' }, 400)
   }
 
-  const existing = await c.env.DB.prepare('SELECT id, image_public_id FROM products WHERE id = ?1')
+  const existing = await c.env.DB.prepare('SELECT * FROM products WHERE id = ?1')
     .bind(idParam)
-    .first<{ id: number; image_public_id: string | null }>()
+    .first<ProductRow>()
 
   if (!existing) {
     return c.json({ error: 'Product not found' }, 404)
@@ -327,9 +359,9 @@ adminRoutes.delete('/products/:id', async (c) => {
 
   await c.env.DB.prepare('DELETE FROM products WHERE id = ?1').bind(idParam).run()
 
-  if (existing.image_public_id) {
+  for (const publicId of collectProductPublicIds(existing)) {
     try {
-      await destroyCloudinaryAsset(c.env, existing.image_public_id, 'image')
+      await destroyCloudinaryAsset(c.env, publicId, 'image')
     } catch (error) {
       console.warn('Could not destroy deleted product image:', error)
     }

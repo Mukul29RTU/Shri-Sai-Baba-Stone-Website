@@ -1,10 +1,11 @@
 import AdminIcon from './AdminIcon.jsx'
 import { navItems } from './adminData.js'
+import ProductEditorModal from './ProductEditorModal.jsx'
 
 export default function AdminShell({
   user, page, menuOpen, setMenuOpen, siteSettings, navigate, logout,
-  toast, setToast, pageTitle, children, productModal, setProductModal,
-  addProduct, savingProduct, newInquiriesCount = 0, offlineNotice = '',
+  toast, setToast, pageTitle, children, productModal, editingProduct, closeProductModal,
+  saveProduct, savingProduct, newInquiriesCount = 0, offlineNotice = '',
 }) {
   return (
     <div className="admin-shell">
@@ -41,19 +42,13 @@ export default function AdminShell({
       </main>
       {toast && <div className="admin-toast" role="status"><span><AdminIcon name="check" size={16} /></span>{toast}<button type="button" aria-label="Dismiss notification" onClick={() => setToast('')}><AdminIcon name="close" size={15} /></button></div>}
       {productModal && (
-        <div className="admin-modal-backdrop" onMouseDown={(event) => { if (event.target === event.currentTarget && !savingProduct) setProductModal(false) }}>
-          <form className="admin-modal" onSubmit={addProduct}>
-            <div className="admin-modal-heading"><div><span className="admin-overline">PRODUCT CATALOG</span><h2>Add a product</h2></div><button type="button" aria-label="Close" disabled={savingProduct} onClick={() => setProductModal(false)}><AdminIcon name="close" /></button></div>
-            <label>Product name<input name="name" placeholder="e.g. Bansi Pink Sandstone" required /></label>
-            <label>Category<select name="category" defaultValue="Natural stone"><option>Natural stone</option><option>Architectural details</option><option>CNC products</option></select></label>
-            <label>Collection filter<select name="type" defaultValue="Stone"><option>Stone</option><option>Jali</option><option>Mehrab</option><option>Details</option><option>CNC Products</option></select></label>
-            <label>Short tag<input name="tag" placeholder="e.g. Soft pink tones" /></label>
-            <label>Short description<textarea name="detail" placeholder="A few words about this product" rows="3" /></label>
-            <label>Product image (uploads to Cloudinary)<input name="imageFile" type="file" accept="image/*" /></label>
-            <label>Status<select name="status" defaultValue="Draft"><option>Draft</option><option>Published</option></select></label>
-            <div className="admin-modal-actions"><button type="button" className="admin-button admin-button-quiet" disabled={savingProduct} onClick={() => setProductModal(false)}>Cancel</button><button className="admin-button admin-button-primary" disabled={savingProduct}>{savingProduct ? 'Saving...' : 'Save product'}</button></div>
-          </form>
-        </div>
+        <ProductEditorModal
+          key={editingProduct?.id ?? 'new'}
+          product={editingProduct}
+          onClose={closeProductModal}
+          onSave={saveProduct}
+          saving={savingProduct}
+        />
       )}
     </div>
   )

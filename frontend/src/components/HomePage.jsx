@@ -1,8 +1,12 @@
+import { useState } from 'react'
 import { collections as fallbackCollections, filters, stoneApplications } from '../data/siteData.js'
 import { ArrowIcon } from './Icons.jsx'
 import { AboutContent, InfrastructureContent } from './SharedSections.jsx'
 
+const HOME_COLLECTION_LIMIT = 8
+
 export function HomePage({ collections = fallbackCollections, heroContent, journeyStats, activeFilter, setActiveFilter, openCollection, navigatePage }) {
+  const [showAllCollections, setShowAllCollections] = useState(false)
   const stats = Array.isArray(journeyStats) && journeyStats.length > 0 ? journeyStats : [
     { value: '15', suffix: '+', label: 'Years of experience', detail: 'Established in 2010' },
     { value: 'XX', suffix: '+', label: 'Clients served', detail: 'Across projects and locations' },
@@ -10,7 +14,10 @@ export function HomePage({ collections = fallbackCollections, heroContent, journ
     { value: 'XX', suffix: '+', label: 'Production', detail: 'Add capacity and unit' },
     { value: 'XX', suffix: '+', label: 'Skilled workforce', detail: 'Craftsmanship in every detail' },
   ]
-  const visibleCollections = activeFilter === 'All collections' ? collections : collections.filter((item) => item.type === activeFilter)
+  const filteredCollections = activeFilter === 'All collections' ? collections : collections.filter((item) => item.type === activeFilter)
+  const hasMoreCollections = filteredCollections.length > HOME_COLLECTION_LIMIT
+  const visibleCollections = showAllCollections ? filteredCollections : filteredCollections.slice(0, HOME_COLLECTION_LIMIT)
+  const remainingCount = filteredCollections.length - HOME_COLLECTION_LIMIT
   const headline = heroContent?.headline || 'Grounded in heritage. Made to endure.'
   const intro = heroContent?.intro || 'Dholpur stone and architectural details, shaped with care for spaces that feel like they have always belonged.'
   const headlineParts = headline.split('.')
@@ -35,17 +42,29 @@ export function HomePage({ collections = fallbackCollections, heroContent, journ
           <div className="collection-toolbar">
             <span>EXPLORE BY COLLECTION</span>
             <div className="filter-list" role="group" aria-label="Filter collections">
-              {filters.map((filter) => <button className={activeFilter === filter ? 'filter-button active' : 'filter-button'} key={filter} type="button" aria-pressed={activeFilter === filter} onClick={() => setActiveFilter(filter)}>{filter}</button>)}
+              {filters.map((filter) => <button className={activeFilter === filter ? 'filter-button active' : 'filter-button'} key={filter} type="button" aria-pressed={activeFilter === filter} onClick={() => { setActiveFilter(filter); setShowAllCollections(false) }}>{filter}</button>)}
             </div>
           </div>
           <div className="collection-grid">
             {visibleCollections.map((item) => (
-              <article className="collection-card" key={item.name}>
+              <article className="collection-card" key={item.id ?? item.name}>
                 <a className="collection-image" href="#enquire" aria-label={`Enquire about ${item.name}`} onClick={(event) => { event.preventDefault(); openCollection(item) }}><img src={item.image} alt={item.imageAlt} loading="lazy" /><span className="card-arrow"><ArrowIcon diagonal /></span></a>
                 <div className="collection-card-copy"><div><span className="card-tag">{item.tag}</span><h3>{item.name}</h3><p>{item.detail}</p></div><a href="#enquire" className="card-link" aria-label={`Ask about ${item.name}`} onClick={(event) => { event.preventDefault(); openCollection(item) }}><ArrowIcon diagonal /></a></div>
               </article>
             ))}
           </div>
+          {hasMoreCollections && (
+            <div className="collection-more-row" style={{ display: 'flex', justifyContent: 'center', marginTop: '36px' }}>
+              <button
+                className="button button-dark"
+                type="button"
+                aria-expanded={showAllCollections}
+                onClick={() => setShowAllCollections((prev) => !prev)}
+              >
+                {showAllCollections ? 'Show less' : `See more collections (${remainingCount} more)`}
+              </button>
+            </div>
+          )}
         </div>
       </section>
 

@@ -4,6 +4,7 @@ import type {
   InquiryRow,
   JourneyStat,
   NotificationSettings,
+  ProductDetailsBundle,
   ProductRow,
   TeamMemberRow,
 } from '../types.js'
@@ -69,7 +70,26 @@ export function todayIsoDate(): string {
   return new Date().toISOString().slice(0, 10)
 }
 
+function parseProductDetails(raw: string | null | undefined): ProductDetailsBundle {
+  const parsed = safeJsonParse<unknown>(raw, null)
+  if (!parsed || Array.isArray(parsed) || typeof parsed !== 'object') {
+    return { surfaces: [], cncDesigns: [], items: [] }
+  }
+  const obj = parsed as Partial<ProductDetailsBundle>
+  return {
+    surfaces: Array.isArray(obj.surfaces) ? obj.surfaces : [],
+    cncDesigns: Array.isArray(obj.cncDesigns) ? obj.cncDesigns : [],
+    items: Array.isArray(obj.items) ? obj.items : [],
+  }
+}
+
 export function formatProduct(row: ProductRow) {
+  const details = parseProductDetails(row.gallery_json)
+  const storedFinishes = safeJsonParse<string[]>(row.finishes_json, [])
+  const finishes = storedFinishes.length > 0
+    ? storedFinishes
+    : details.surfaces.map((s) => s.name)
+
   return {
     id: row.id,
     slug: row.slug,
@@ -88,14 +108,50 @@ export function formatProduct(row: ProductRow) {
     tileSize: row.tile_size,
     thickness: row.thickness,
     slabSize: row.slab_size,
-    finishes: safeJsonParse<string[]>(row.finishes_json, []),
-    gallery: safeJsonParse<Array<{ url: string; publicId?: string; caption?: string }>>(row.gallery_json, []),
+    finishes,
+    surfaces: details.surfaces,
+    cncDesigns: details.cncDesigns,
+    galleryItems: details.items,
     status: row.status,
     inquiries: row.inquiry_count,
     sortOrder: row.sort_order,
     createdAt: row.created_at,
     updatedAt: row.updated_at,
   }
+}
+
+export function serializeProductDetails(input: {
+  surfaces?: ProductDetailsBundle['surfaces']
+  cncDesigns?: ProductDetailsBundle['cncDesigns']
+  galleryItems?: ProductDetailsBundle['items']
+}, fallbackRaw?: string | null): string {
+  const existing = parseProductDetails(fallbackRaw)
+  const next: ProductDetailsBundle = {
+    surfaces: input.surfaces !== undefined ? input.surfaces : existing.surfaces,
+    cncDesigns: input.cncDesigns !== undefined ? input.cncDesigns : existing.cncDesigns,
+    items: input.galleryItems !== undefined ? input.galleryItems : existing.items,
+  }
+  return JSON.stringify(next)
+}
+
+export function collectProductPublicIds(row: ProductRow): string[] {
+  const ids = new Set<string>()
+  if (row.image_public_id) ids.add(row.image_public_id)
+  const details = parseProductDetails(row.gallery_json)
+  for (const surface of details.surfaces) {
+    for (const img of surface.images ?? []) {
+      if (img.publicId) ids.add(img.publicId)
+    }
+  }
+  for (const cat of details.cncDesigns) {
+    for (const p of cat.products ?? []) {
+      if (p.imagePublicId) ids.add(p.imagePublicId)
+    }
+  }
+  for (const item of details.items) {
+    if (item.imagePublicId) ids.add(item.imagePublicId)
+  }
+  return Array.from(ids)
 }
 
 const AVATAR_COLORS = ['peach', 'lavender', 'blue', 'green'] as const

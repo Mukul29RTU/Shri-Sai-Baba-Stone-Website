@@ -111,11 +111,11 @@ export function InquiriesPage({ inquiries, search, onSearch, statusFilter, onFil
   )
 }
 
-export function ProductsPage({ products, onAdd, onToggle, onDelete }) {
+export function ProductsPage({ products, onAdd, onEdit, onToggle, onDelete }) {
   return (
     <>
       <div className="admin-page-heading"><div><span className="admin-overline">YOUR COLLECTIONS</span><h1>Products</h1><p>Present your stone and craftsmanship to the world.</p></div><button className="admin-button admin-button-primary" type="button" onClick={onAdd}><AdminIcon name="plus" size={16} /> Add product</button></div>
-      <div className="admin-products-grid">{products.map((product) => <article className="admin-product-card" key={product.id}><div className="admin-product-image"><img src={product.image} alt={product.name} /><span className={`admin-product-status ${product.status.toLowerCase()}`}><i />{product.status}</span><button type="button" aria-label={`Delete ${product.name}`} title="Delete product" onClick={() => onDelete(product)}>×</button></div><div className="admin-product-body"><span className="admin-product-category">{product.category}</span><h2>{product.name}</h2><div className="admin-product-meta"><span>{product.inquiries} inquiries</span><button type="button" onClick={() => onToggle(product)}>{product.status === 'Published' ? 'Unpublish' : 'Publish'}</button></div></div></article>)}</div>
+      <div className="admin-products-grid">{products.map((product) => <article className="admin-product-card" key={product.id}><div className="admin-product-image"><img src={product.image} alt={product.name} /><span className={`admin-product-status ${product.status.toLowerCase()}`}><i />{product.status}</span><button type="button" aria-label={`Delete ${product.name}`} title="Delete product" onClick={() => onDelete(product)}>×</button></div><div className="admin-product-body"><span className="admin-product-category">{product.category}</span><h2>{product.name}</h2><div className="admin-product-meta"><span>{product.inquiries} inquiries</span><div style={{ display: 'flex', gap: '6px' }}><button type="button" onClick={() => onEdit(product)}>Edit</button><button type="button" onClick={() => onToggle(product)}>{product.status === 'Published' ? 'Unpublish' : 'Publish'}</button></div></div></div></article>)}</div>
     </>
   )
 }

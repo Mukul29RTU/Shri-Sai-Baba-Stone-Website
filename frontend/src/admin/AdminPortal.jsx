@@ -18,7 +18,6 @@ import {
   updateAdminInquiry,
   updateAdminProduct,
   updateAdminSettings,
-  uploadImageToCloudinary,
 } from '../services/api.js'
 import { readSiteSettings, SITE_SETTINGS_STORAGE_KEY } from '../siteSettings.js'
 
@@ -61,6 +60,7 @@ export default function AdminPortal() {
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('All inquiries')
   const [productModal, setProductModal] = useState(false)
+  const [editingProduct, setEditingProduct] = useState(null)
   const [savingProduct, setSavingProduct] = useState(false)
   const [savingContent, setSavingContent] = useState(false)
   const [savingSettings, setSavingSettings] = useState(false)
@@ -210,43 +210,40 @@ export default function AdminPortal() {
     }
   }
 
-  async function addProduct(event) {
-    event.preventDefault()
-    const form = event.currentTarget
-    const data = new FormData(form)
-    const imageFile = data.get('imageFile')
+  function openAddProductModal() {
+    setEditingProduct(null)
+    setProductModal(true)
+  }
 
+  function openEditProductModal(product) {
+    setEditingProduct(product)
+    setProductModal(true)
+  }
+
+  function closeProductModal() {
+    setProductModal(false)
+    setEditingProduct(null)
+  }
+
+  async function saveProduct(payload, productId) {
     setSavingProduct(true)
     try {
-      let image = ''
-      let imagePublicId = null
-
-      if (imageFile instanceof File && imageFile.size > 0) {
-        const uploaded = await uploadImageToCloudinary(imageFile, 'product')
-        image = uploaded.url
-        imagePublicId = uploaded.publicId
+      if (productId) {
+        const res = await updateAdminProduct(productId, payload)
+        if (res?.product) {
+          setProducts((items) => items.map((item) => (item.id === productId ? res.product : item)))
+          getAdminOverview(activityDays).then(setOverview).catch(() => {})
+        }
+        setToast('Product updated successfully')
+      } else {
+        const res = await createAdminProduct(payload)
+        if (res?.product) {
+          setProducts((items) => [res.product, ...items])
+          getAdminOverview(activityDays).then(setOverview).catch(() => {})
+        }
+        setToast('Product created successfully')
       }
-
-      const res = await createAdminProduct({
-        name: String(data.get('name') || '').trim(),
-        category: String(data.get('category') || 'Natural stone'),
-        type: String(data.get('type') || 'Stone'),
-        tag: String(data.get('tag') || '').trim(),
-        detail: String(data.get('detail') || '').trim(),
-        status: String(data.get('status') || 'Draft'),
-        image,
-        imagePublicId,
-      })
-
-      if (res?.product) {
-        setProducts((items) => [res.product, ...items])
-        getAdminOverview(activityDays).then(setOverview).catch(() => {})
-      }
-      form.reset()
-      setProductModal(false)
-      setToast('Product saved successfully')
-    } catch (error) {
-      setToast(error.message || 'Could not save product')
+      closeProductModal()
     } finally {
       setSavingProduct(false)
     }
@@ -344,10 +341,10 @@ export default function AdminPortal() {
   const pageTitle = { overview: 'Overview', inquiries: 'Inquiries', products: 'Products', content: 'Website content', settings: 'Settings' }[page] || 'Overview'
 
   return (
-    <AdminShell user={user} page={page} menuOpen={menuOpen} setMenuOpen={setMenuOpen} siteSettings={siteSettings} navigate={navigate} logout={logout} toast={toast} setToast={setToast} pageTitle={pageTitle} productModal={productModal} setProductModal={setProductModal} addProduct={addProduct} savingProduct={savingProduct} newInquiriesCount={newInquiriesCount} offlineNotice={offlineNotice}>
+    <AdminShell user={user} page={page} menuOpen={menuOpen} setMenuOpen={setMenuOpen} siteSettings={siteSettings} navigate={navigate} logout={logout} toast={toast} setToast={setToast} pageTitle={pageTitle} productModal={productModal} editingProduct={editingProduct} closeProductModal={closeProductModal} saveProduct={saveProduct} savingProduct={savingProduct} newInquiriesCount={newInquiriesCount} offlineNotice={offlineNotice}>
       {page === 'overview' && <OverviewPage user={user} overview={overview} inquiries={inquiries} products={products} activityDays={activityDays} onActivityDaysChange={setActivityDays} onNavigate={navigate} onStatusChange={setInquiryStatus} />}
       {page === 'inquiries' && <InquiriesPage inquiries={visibleInquiries} search={search} onSearch={setSearch} statusFilter={statusFilter} onFilter={setStatusFilter} onStatusChange={setInquiryStatus} onDelete={handleDeleteInquiry} />}
-      {page === 'products' && <ProductsPage products={products} onAdd={() => setProductModal(true)} onToggle={toggleProduct} onDelete={handleDeleteProduct} />}
+      {page === 'products' && <ProductsPage products={products} onAdd={openAddProductModal} onEdit={openEditProductModal} onToggle={toggleProduct} onDelete={handleDeleteProduct} />}
       {page === 'content' && <ContentPage content={content} onChange={setContent} journey={journey} onJourneyChange={setJourney} onSave={saveContent} saving={savingContent} />}
       {page === 'settings' && <SettingsPage user={user} siteSettings={siteSettings} notifications={notifications} onNotificationsChange={setNotifications} onSiteSettingsChange={setSiteSettings} onSaveSiteSettings={saveSiteSettings} onSaveNotifications={saveNotifications} saving={savingSettings} onToast={setToast} />}
     </AdminShell>
