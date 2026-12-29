@@ -17,8 +17,8 @@
 		}
 	],
 	"vars": {
-		"APP_ENV": "development",
-		"CORS_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173,https://shri-sai-baba-web.web72.workers.dev",
+		"APP_ENV": "production",
+		"CORS_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173,https://shri-sai-baba-stone-website.web72.workers.dev",
 		"ALLOW_ADMIN_SIGNUP": "false"
 	}
 }
