@@ -4,18 +4,20 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/index.ts",
-    "build": "tsc",
-    "start": "node dist/index.js",
-    "typecheck": "tsc --noEmit"
+    "dev": "wrangler dev --port 3000",
+    "deploy": "wrangler deploy",
+    "typecheck": "tsc --noEmit",
+    "db:migrate:local": "wrangler d1 migrations apply DB --local",
+    "db:migrate:remote": "wrangler d1 migrations apply DB --remote",
+    "db:seed:local": "wrangler d1 execute DB --local --file=./migrations/0002_seed.sql"
   },
   "dependencies": {
-    "express": "^5.1.0"
+    "hono": "^4.10.0",
+    "zod": "^3.25.0"
   },
   "devDependencies": {
-    "@types/express": "^5.0.3",
-    "@types/node": "^22.15.30",
-    "tsx": "^4.20.3",
-    "typescript": "^5.9.3"
+    "@cloudflare/workers-types": "^4.20250924.0",
+    "typescript": "^5.9.3",
+    "wrangler": "^4.42.0"
   }
 }

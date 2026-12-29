@@ -1,0 +1,14 @@
+# Copy this file to .dev.vars for local Wrangler development.
+# NEVER commit .dev.vars. In production, upload secrets with `wrangler secret put <NAME>`.
+
+# Random 32+ character string used to hash session tokens
+SESSION_SECRET=replace-with-a-long-random-secret
+
+# Cloudinary credentials (Dashboard -> Settings -> Access Keys)
+CLOUDINARY_CLOUD_NAME=your-cloud-name
+CLOUDINARY_API_KEY=your-api-key
+CLOUDINARY_API_SECRET=your-api-secret
+
+# Optional overrides for local dev
+CORS_ORIGINS=http://localhost:5173,http://127.0.0.1:5173
+ALLOW_ADMIN_SIGNUP=true

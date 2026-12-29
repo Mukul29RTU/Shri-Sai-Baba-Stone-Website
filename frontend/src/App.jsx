@@ -5,9 +5,15 @@ import { CataloguePage } from './components/CataloguePage.jsx'
 import { EnquiryForm } from './components/Enquiry.jsx'
 import { HomePage } from './components/HomePage.jsx'
 import { Announcement, SiteFooter, SiteHeader } from './components/SiteChrome.jsx'
-import { cncStoneDesigns } from './data/siteData.js'
+import { cncStoneDesigns, collections as fallbackCollections } from './data/siteData.js'
 import { AboutPage, ContactPage, InfrastructurePage, TeamPage } from './pages/PublicPages.jsx'
+import { getPublicProducts, getPublicSite, optimizeCloudinaryUrl, recordVisit, submitInquiry } from './services/api.js'
 import { readSiteSettings, SITE_SETTINGS_STORAGE_KEY } from './siteSettings.js'
+
+const DEFAULT_HERO_CONTENT = {
+  headline: 'Grounded in heritage. Made to endure.',
+  intro: 'Dholpur stone and architectural details, shaped with care for spaces that feel like they have always belonged.',
+}
 
 function getPageFromPath(pathname) {
   const path = pathname.replace(/\/+$/, '') || '/'
@@ -20,18 +26,77 @@ function getPageFromPath(pathname) {
 
 function WebsiteApp() {
   const [siteSettings, setSiteSettings] = useState(readSiteSettings)
+  const [heroContent, setHeroContent] = useState(DEFAULT_HERO_CONTENT)
+  const [collections, setCollections] = useState(fallbackCollections)
   const [page, setPage] = useState(() => getPageFromPath(window.location.pathname))
   const [activeFilter, setActiveFilter] = useState('All collections')
   const [menuOpen, setMenuOpen] = useState(false)
   const [productMenuDismissed, setProductMenuDismissed] = useState(false)
   const [enquiryOpen, setEnquiryOpen] = useState(false)
   const [formMessage, setFormMessage] = useState('')
+  const [enquirySubmitting, setEnquirySubmitting] = useState(false)
   const [selectedInterest, setSelectedInterest] = useState('Not sure yet')
   const [selectedProductName, setSelectedProductName] = useState('')
   const [selectedCollection, setSelectedCollection] = useState(null)
   const [zoomImage, setZoomImage] = useState(null)
   const [activeFinish, setActiveFinish] = useState('Natural')
   const [activeCncDesign, setActiveCncDesign] = useState(cncStoneDesigns[0].name)
+
+  useEffect(() => {
+    let active = true
+
+    async function loadPublicData() {
+      try {
+        const site = await getPublicSite()
+        if (!active || !site) return
+        if (site.contactEmail && Array.isArray(site.locations)) {
+          const nextSettings = {
+            contactEmail: site.contactEmail,
+            primaryPhone: site.primaryPhone,
+            secondaryPhone: site.secondaryPhone,
+            locations: site.locations,
+          }
+          setSiteSettings(nextSettings)
+          try {
+            window.localStorage.setItem(SITE_SETTINGS_STORAGE_KEY, JSON.stringify(nextSettings))
+          } catch {
+            // Ignore storage errors
+          }
+        }
+        if (site.content?.headline || site.content?.intro) {
+          setHeroContent({
+            headline: site.content.headline || DEFAULT_HERO_CONTENT.headline,
+            intro: site.content.intro || DEFAULT_HERO_CONTENT.intro,
+          })
+        }
+      } catch {
+        // Keep local defaults when API is unavailable
+      }
+
+      try {
+        const data = await getPublicProducts()
+        if (active && Array.isArray(data?.products) && data.products.length > 0) {
+          setCollections(data.products.map((item) => ({
+            ...item,
+            image: optimizeCloudinaryUrl(item.image, 1200),
+          })))
+        }
+      } catch {
+        // Keep fallback collections when API is unavailable
+      }
+    }
+
+    loadPublicData()
+
+    if (!window.sessionStorage.getItem('ssb-visit-recorded')) {
+      window.sessionStorage.setItem('ssb-visit-recorded', '1')
+      recordVisit().catch(() => {})
+    }
+
+    return () => {
+      active = false
+    }
+  }, [])
 
   useEffect(() => {
     const handleStorage = (event) => {
@@ -65,18 +130,36 @@ function WebsiteApp() {
     }
   }, [enquiryOpen])
 
-  function handleEnquirySubmit(event) {
+  async function handleEnquirySubmit(event) {
     event.preventDefault()
-    const contactEmail = siteSettings.contactEmail
-    if (!contactEmail) {
-      setFormMessage('Enquiry delivery is not configured yet. Add a contact email in Admin Settings to enable email enquiries.')
-      return
+    const form = event.currentTarget
+    const formData = new FormData(form)
+    const payload = {
+      name: String(formData.get('name') || '').trim(),
+      company: String(formData.get('company') || '').trim(),
+      phone: String(formData.get('phone') || '').trim(),
+      email: String(formData.get('email') || '').trim(),
+      location: String(formData.get('location') || '').trim(),
+      quantity: String(formData.get('quantity') || '').trim(),
+      interest: String(formData.get('interest') || 'Not sure yet').trim(),
+      productName: String(formData.get('productName') || '').trim(),
+      project: String(formData.get('project') || '').trim(),
+      message: String(formData.get('message') || '').trim(),
     }
-    const formData = new FormData(event.currentTarget)
-    const subject = encodeURIComponent(`Stone enquiry from ${formData.get('name')} - ${formData.get('interest')}`)
-    const body = encodeURIComponent(`Name: ${formData.get('name')}\nCompany: ${formData.get('company') || 'Not provided'}\nPhone: ${formData.get('phone')}\nEmail: ${formData.get('email') || 'Not provided'}\nProject location: ${formData.get('location') || 'Not provided'}\nStone or finish: ${formData.get('interest')}\nProduct name: ${formData.get('productName') || 'Not provided'}\nProject type: ${formData.get('project')}\nQuantity or project requirement: ${formData.get('quantity') || 'Not provided'}\n\n${formData.get('message')}`)
-    window.location.href = `mailto:${contactEmail}?subject=${subject}&body=${body}`
-    setFormMessage('Your email app should open with your draft. Review and send it to complete your enquiry.')
+
+    setEnquirySubmitting(true)
+    setFormMessage('')
+    try {
+      const result = await submitInquiry(payload)
+      form.reset()
+      setSelectedProductName('')
+      setSelectedInterest('Not sure yet')
+      setFormMessage(`Thank you! Your enquiry (${result.referenceCode}) has been received. Our team will contact you soon.`)
+    } catch (error) {
+      setFormMessage(error.message || 'Could not send your enquiry right now. Please try again or call us directly.')
+    } finally {
+      setEnquirySubmitting(false)
+    }
   }
 
   function selectCollectionForEnquiry(item) {
@@ -123,23 +206,23 @@ function WebsiteApp() {
   return (
     <>
       <Announcement siteSettings={siteSettings} />
-      <SiteHeader menuOpen={menuOpen} setMenuOpen={setMenuOpen} productMenuDismissed={productMenuDismissed} setProductMenuDismissed={setProductMenuDismissed} navigatePage={navigatePage} openProductFromNavigation={openProductFromNavigation} closeMenu={closeMenu} openEnquiry={() => setEnquiryOpen(true)} />
+      <SiteHeader collections={collections} menuOpen={menuOpen} setMenuOpen={setMenuOpen} productMenuDismissed={productMenuDismissed} setProductMenuDismissed={setProductMenuDismissed} navigatePage={navigatePage} openProductFromNavigation={openProductFromNavigation} closeMenu={closeMenu} openEnquiry={() => setEnquiryOpen(true)} />
       <main>
         {page === 'about' ? <AboutPage />
           : page === 'team' ? <TeamPage />
-          : page === 'contact' ? <ContactPage onSubmit={handleEnquirySubmit} selectedInterest={selectedInterest} onInterestChange={setSelectedInterest} selectedProductName={selectedProductName} onProductNameChange={setSelectedProductName} formMessage={formMessage} siteSettings={siteSettings} />
+          : page === 'contact' ? <ContactPage onSubmit={handleEnquirySubmit} selectedInterest={selectedInterest} onInterestChange={setSelectedInterest} selectedProductName={selectedProductName} onProductNameChange={setSelectedProductName} formMessage={formMessage} submitting={enquirySubmitting} siteSettings={siteSettings} />
           : page === 'infrastructure' ? <InfrastructurePage />
           : selectedCollection ? <CataloguePage selectedCollection={selectedCollection} activeFinish={activeFinish} setActiveFinish={setActiveFinish} activeCncDesign={activeCncDesign} setActiveCncDesign={setActiveCncDesign} setZoomImage={setZoomImage} onBack={() => { setSelectedCollection(null); setZoomImage(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }} onEnquiry={selectCollectionForEnquiry} />
-          : <HomePage activeFilter={activeFilter} setActiveFilter={setActiveFilter} openCollection={openCollection} navigatePage={navigatePage} />}
+          : <HomePage collections={collections} heroContent={heroContent} activeFilter={activeFilter} setActiveFilter={setActiveFilter} openCollection={openCollection} navigatePage={navigatePage} />}
       </main>
-      <SiteFooter siteSettings={siteSettings} navigatePage={navigatePage} openEnquiry={() => setEnquiryOpen(true)} />
+      <SiteFooter siteSettings={siteSettings} collections={collections} navigatePage={navigatePage} openEnquiry={() => setEnquiryOpen(true)} />
 
       {zoomImage && <div className="image-zoom-backdrop" role="presentation" onClick={() => setZoomImage(null)}><button type="button" aria-label="Close enlarged image" onClick={() => setZoomImage(null)}>×</button><img src={zoomImage} alt="Enlarged placeholder product photograph" /></div>}
       {enquiryOpen && (
         <div className="enquiry-modal-backdrop" role="presentation" onMouseDown={(event) => { if (event.target === event.currentTarget) setEnquiryOpen(false) }}>
           <section className="enquiry-modal" role="dialog" aria-modal="true" aria-labelledby="enquiry-modal-title">
-            <div className="enquiry-modal-header"><div><p className="eyebrow"><span /> SHRI SAI BABA STONE INDUSTRIES</p><h2 id="enquiry-modal-title">Tell us about your <em>project.</em></h2><p>Share the details below and prepare an enquiry for our team.</p></div><button className="enquiry-modal-close" type="button" aria-label="Close enquiry form" onClick={() => setEnquiryOpen(false)}>×</button></div>
-            <EnquiryForm onSubmit={handleEnquirySubmit} selectedInterest={selectedInterest} onInterestChange={setSelectedInterest} selectedProductName={selectedProductName} onProductNameChange={setSelectedProductName} formMessage={formMessage} />
+            <div className="enquiry-modal-header"><div><p className="eyebrow"><span /> SHRI SAI BABA STONE INDUSTRIES</p><h2 id="enquiry-modal-title">Tell us about your <em>project.</em></h2><p>Share the details below and our team will get back to you.</p></div><button className="enquiry-modal-close" type="button" aria-label="Close enquiry form" onClick={() => setEnquiryOpen(false)}>×</button></div>
+            <EnquiryForm onSubmit={handleEnquirySubmit} selectedInterest={selectedInterest} onInterestChange={setSelectedInterest} selectedProductName={selectedProductName} onProductNameChange={setSelectedProductName} formMessage={formMessage} submitting={enquirySubmitting} />
           </section>
         </div>
       )}

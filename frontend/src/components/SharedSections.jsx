@@ -1,4 +1,6 @@
-import { infrastructureUnits, teamMembers } from '../data/siteData.js'
+import { useEffect, useState } from 'react'
+import { infrastructureUnits, teamMembers as fallbackTeamMembers } from '../data/siteData.js'
+import { getPublicTeam, optimizeCloudinaryUrl } from '../services/api.js'
 
 export function BrandMark({ onClick }) {
   return (
@@ -55,15 +57,34 @@ export function InfrastructureContent({ compact = false }) {
 }
 
 export function TeamContent() {
+  const [members, setMembers] = useState(fallbackTeamMembers)
+
+  useEffect(() => {
+    let active = true
+    getPublicTeam()
+      .then((data) => {
+        if (active && Array.isArray(data?.members) && data.members.length > 0) {
+          setMembers(data.members.map((member) => ({
+            ...member,
+            image: optimizeCloudinaryUrl(member.image, 700),
+          })))
+        }
+      })
+      .catch(() => {})
+    return () => {
+      active = false
+    }
+  }, [])
+
   return (
     <section className="infrastructure-section team-section" id="our-team">
       <div className="infrastructure-inner">
         <div className="infrastructure-heading"><div><p className="eyebrow"><span /> OUR TEAM</p><h2>People behind <em>the craft.</em></h2></div><p>Meet the people behind our stone craftsmanship, manufacturing and project support.</p></div>
         <div className="team-grid">
-          {teamMembers.map((member) => (
-            <article className="team-card" key={member.name}>
-              <img src={member.image} alt={`Placeholder portrait for ${member.name}`} loading="lazy" />
-              <div className="team-card-copy"><h3>{member.name}</h3><p className="team-designation">{member.designation}</p><p>Email: {member.email}</p><p>Contact: {member.contact}</p></div>
+          {members.map((member) => (
+            <article className="team-card" key={member.id ?? member.name}>
+              <img src={member.image} alt={`Portrait for ${member.name}`} loading="lazy" />
+              <div className="team-card-copy"><h3>{member.name}</h3><p className="team-designation">{member.designation || 'Team member'}</p><p>Email: {member.email || 'Not provided'}</p><p>Contact: {member.contact || 'Not provided'}</p></div>
             </article>
           ))}
         </div>

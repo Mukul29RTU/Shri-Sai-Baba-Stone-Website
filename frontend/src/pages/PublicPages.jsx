@@ -29,7 +29,7 @@ export function InfrastructurePage() {
   )
 }
 
-export function ContactPage({ onSubmit, selectedInterest, onInterestChange, selectedProductName, onProductNameChange, formMessage, siteSettings }) {
+export function ContactPage({ onSubmit, selectedInterest, onInterestChange, selectedProductName, onProductNameChange, formMessage, submitting = false, siteSettings }) {
   return (
     <>
       <PageHeading variant="contact" eyebrow="CONTACT US" title={<>Let’s talk about<br /><em>your next project.</em></>} description="Connect with our team for sandstone, architectural details and project supply enquiries." />
@@ -52,7 +52,7 @@ export function ContactPage({ onSubmit, selectedInterest, onInterestChange, sele
         <div className="contact-page-form-panel">
           <h2>Send an enquiry</h2>
           <p>Tell us a little about your project and our team will be in touch.</p>
-          <EnquiryForm onSubmit={onSubmit} selectedInterest={selectedInterest} onInterestChange={onInterestChange} selectedProductName={selectedProductName} onProductNameChange={onProductNameChange} formMessage={formMessage} />
+          <EnquiryForm onSubmit={onSubmit} selectedInterest={selectedInterest} onInterestChange={onInterestChange} selectedProductName={selectedProductName} onProductNameChange={onProductNameChange} formMessage={formMessage} submitting={submitting} />
         </div>
       </section>
     </>

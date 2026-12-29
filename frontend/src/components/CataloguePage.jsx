@@ -9,7 +9,19 @@ export function CataloguePage({ selectedCollection, activeFinish, setActiveFinis
       <div className="catalogue-page-inner">
         <button className="catalogue-back" type="button" onClick={onBack}>← Back to all collections</button>
         {selectedCollection.type === 'Stone' ? (() => {
-          const stone = stoneProducts.find((item) => item.name === selectedCollection.name) || stoneProducts[0]
+          const fallbackStone = stoneProducts.find((item) => item.name === selectedCollection.name) || stoneProducts[0]
+          const stone = {
+            ...fallbackStone,
+            name: selectedCollection.name,
+            image: selectedCollection.image || fallbackStone.image,
+            colour: selectedCollection.colour || fallbackStone.colour,
+            availability: selectedCollection.availability || fallbackStone.availability,
+            edges: selectedCollection.edges || fallbackStone.edges,
+            tileSize: selectedCollection.tileSize || fallbackStone.tileSize,
+            thickness: selectedCollection.thickness || fallbackStone.thickness,
+            slabSize: selectedCollection.slabSize || fallbackStone.slabSize,
+            finishes: selectedCollection.finishes?.length ? selectedCollection.finishes : fallbackStone.finishes,
+          }
           return (
             <>
               <div className="catalogue-modal-heading"><p className="eyebrow"><span /> NATURAL SANDSTONE COLLECTION</p><h2>{stone.name}</h2><p>Explore the natural character, available finishes and specifications of this stone.</p></div>

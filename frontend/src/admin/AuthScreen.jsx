@@ -1,6 +1,4 @@
-import AdminIcon from './AdminIcon.jsx'
-
-export default function AuthScreen({ mode, onSubmit, onNavigate }) {
+export default function AuthScreen({ mode, onSubmit, onNavigate, error = '', submitting = false }) {
   const signup = mode === 'signup'
   return (
     <main className="admin-auth">
@@ -14,16 +12,16 @@ export default function AuthScreen({ mode, onSubmit, onNavigate }) {
           <div className="admin-auth-mobile-brand"><img src="/sai-baba-mark.svg" alt="" /><span><strong>SHRI SAI BABA</strong><small>STONE INDUSTRIES</small></span></div>
           <span className="admin-overline">{signup ? 'CREATE YOUR WORKSPACE' : 'ADMIN WORKSPACE'}</span>
           <h2>{signup ? <>A new beginning,<br /><em>beautifully made.</em></> : <>Welcome <em>back.</em></>}</h2>
-          <p className="admin-auth-subtitle">{signup ? 'Set up your preview workspace to get started.' : 'Sign in to manage your stone collections and enquiries.'}</p>
+          <p className="admin-auth-subtitle">{signup ? 'Create your admin account to get started.' : 'Sign in to manage your stone collections and enquiries.'}</p>
           <form className="admin-auth-form" onSubmit={onSubmit}>
             {signup && <label>Your name<div className="admin-input-wrap"><span>✧</span><input name="name" placeholder="Your full name" autoComplete="name" required /></div></label>}
             <label>Email address<div className="admin-input-wrap"><span>✉</span><input type="email" name="email" placeholder="you@company.com" autoComplete="email" required /></div></label>
             <label>Password<div className="admin-input-wrap"><span>⌑</span><input type="password" name="password" placeholder="At least 8 characters" minLength="8" autoComplete={signup ? 'new-password' : 'current-password'} required /></div></label>
-            {!signup && <div className="admin-auth-inline"><label className="admin-checkbox"><input type="checkbox" /> <span>Remember me</span></label><button type="button" onClick={() => window.alert('Password reset will be available when authentication is connected.')}>Forgot password?</button></div>}
-            <button className="admin-button admin-button-primary admin-auth-submit">{signup ? 'Create preview account' : 'Sign in to workspace'}<span>→</span></button>
+            {error && <p className="admin-auth-error" role="alert" style={{ color: '#b42318', fontSize: '12px', margin: '4px 0 0' }}>{error}</p>}
+            {!signup && <div className="admin-auth-inline"><label className="admin-checkbox"><input type="checkbox" /> <span>Remember me</span></label><button type="button" onClick={() => window.alert('Contact the site administrator to reset your password.')}>Forgot password?</button></div>}
+            <button className="admin-button admin-button-primary admin-auth-submit" disabled={submitting}>{submitting ? (signup ? 'Creating account...' : 'Signing in...') : (signup ? 'Create admin account' : 'Sign in to workspace')}<span>→</span></button>
           </form>
-          <div className="admin-auth-switch">{signup ? 'Already have a workspace?' : 'New to the workspace?'} <button type="button" onClick={() => onNavigate(signup ? 'login' : 'signup', signup ? '/admin/login' : '/admin/signup')}>{signup ? 'Sign in' : 'Create an account'}</button></div>
-          <p className="admin-auth-disclaimer">Preview only · No account is created and no data is sent to a server.</p>
+          <div className="admin-auth-switch">{signup ? 'Already have a workspace?' : 'First time setting up?'} <button type="button" onClick={() => onNavigate(signup ? 'login' : 'signup', signup ? '/admin/login' : '/admin/signup')}>{signup ? 'Sign in' : 'Create an account'}</button></div>
         </div>
       </section>
     </main>

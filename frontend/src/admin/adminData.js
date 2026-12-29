@@ -14,7 +14,7 @@ export const initialProducts = [
 
 export const navItems = [
   { id: 'overview', label: 'Overview', icon: 'grid' },
-  { id: 'inquiries', label: 'Inquiries', icon: 'inbox', count: '8' },
+  { id: 'inquiries', label: 'Inquiries', icon: 'inbox' },
   { id: 'products', label: 'Products', icon: 'box' },
   { id: 'content', label: 'Website content', icon: 'layout' },
 ]

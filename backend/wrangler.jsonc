@@ -1,0 +1,24 @@
+{
+	"$schema": "node_modules/wrangler/config-schema.json",
+	"name": "shri-sai-baba-api",
+	"main": "src/index.ts",
+	"compatibility_date": "2026-08-01",
+	"d1_databases": [
+		{
+			"binding": "DB",
+			"database_name": "shri-sai-baba-db",
+			"database_id": "d9bc3336-4697-4ff7-a18d-416244dab796",
+			"migrations_dir": "migrations"
+		},
+		{
+			"binding": "shri_sai_baba_db",
+			"database_name": "shri-sai-baba-db",
+			"database_id": "d9bc3336-4697-4ff7-a18d-416244dab796"
+		}
+	],
+	"vars": {
+		"APP_ENV": "development",
+		"CORS_ORIGINS": "http://localhost:5173,http://127.0.0.1:5173",
+		"ALLOW_ADMIN_SIGNUP": "false"
+	}
+}

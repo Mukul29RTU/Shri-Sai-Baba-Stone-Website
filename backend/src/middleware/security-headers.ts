@@ -1,12 +1,9 @@
-import type { Request, Response, NextFunction } from 'express'
+import { createMiddleware } from 'hono/factory'
+import type { AppEnv } from '../types.js'
 
-export function securityHeaders(
-  _request: Request,
-  response: Response,
-  next: NextFunction,
-): void {
-  response.setHeader('X-Content-Type-Options', 'nosniff')
-  response.setHeader('X-Frame-Options', 'DENY')
-  response.setHeader('Referrer-Policy', 'no-referrer')
-  next()
-}
+export const securityHeaders = createMiddleware<AppEnv>(async (c, next) => {
+  await next()
+  c.header('X-Content-Type-Options', 'nosniff')
+  c.header('X-Frame-Options', 'DENY')
+  c.header('Referrer-Policy', 'no-referrer')
+})

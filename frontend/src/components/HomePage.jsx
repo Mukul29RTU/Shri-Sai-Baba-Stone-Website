@@ -1,17 +1,22 @@
-import { collections, filters, stoneApplications } from '../data/siteData.js'
+import { collections as fallbackCollections, filters, stoneApplications } from '../data/siteData.js'
 import { ArrowIcon } from './Icons.jsx'
 import { AboutContent, InfrastructureContent } from './SharedSections.jsx'
 
-export function HomePage({ activeFilter, setActiveFilter, openCollection, navigatePage }) {
+export function HomePage({ collections = fallbackCollections, heroContent, activeFilter, setActiveFilter, openCollection, navigatePage }) {
   const visibleCollections = activeFilter === 'All collections' ? collections : collections.filter((item) => item.type === activeFilter)
+  const headline = heroContent?.headline || 'Grounded in heritage. Made to endure.'
+  const intro = heroContent?.intro || 'Dholpur stone and architectural details, shaped with care for spaces that feel like they have always belonged.'
+  const headlineParts = headline.split('.')
+  const firstPart = headlineParts.length > 1 ? `${headlineParts[0].trim()}.` : headline
+  const secondPart = headlineParts.length > 1 ? headlineParts.slice(1).join('.').trim() : ''
 
   return (
     <>
       <section className="hero-section" id="home">
         <div className="hero-copy">
           <p className="eyebrow"><span /> THE SOUL OF STONE</p>
-          <h1>Grounded in heritage.<br /><em>Made to endure.</em></h1>
-          <p className="hero-description">Dholpur stone and architectural details, shaped with care for spaces that feel like they have always belonged.</p>
+          <h1>{firstPart}{secondPart && <><br /><em>{secondPart}</em></>}</h1>
+          <p className="hero-description">{intro}</p>
           <div className="hero-actions"><a className="button button-dark" href="#collections">Explore our collections <ArrowIcon /></a><a className="text-link" href="/about-us" onClick={(event) => navigatePage(event, 'about')}>A little about us <span>↓</span></a></div>
         </div>
         <div className="hero-visual"><div className="hero-image-wrap"><img src="/images/carved-sandstone-courtyard.jpg" alt="Carved sandstone courtyard with arches and detailed stone columns" fetchPriority="high" /></div><span className="hero-caption">A PLACE OF QUIET BEAUTY</span></div>

@@ -1,4 +1,4 @@
-import { collections } from '../data/siteData.js'
+import { collections as fallbackCollections } from '../data/siteData.js'
 import { getTelephoneHref } from '../siteSettings.js'
 import { ArrowIcon } from './Icons.jsx'
 import { BrandMark } from './SharedSections.jsx'
@@ -22,7 +22,8 @@ export function Announcement({ siteSettings }) {
   )
 }
 
-export function SiteHeader({ menuOpen, setMenuOpen, productMenuDismissed, setProductMenuDismissed, navigatePage, openProductFromNavigation, closeMenu, openEnquiry }) {
+export function SiteHeader({ collections = fallbackCollections, menuOpen, setMenuOpen, productMenuDismissed, setProductMenuDismissed, navigatePage, openProductFromNavigation, closeMenu, openEnquiry }) {
+  const stoneNavItems = collections.filter((item) => item.type === 'Stone').slice(0, 6)
   return (
     <header className="site-header">
       <div className="header-inner">
@@ -32,7 +33,7 @@ export function SiteHeader({ menuOpen, setMenuOpen, productMenuDismissed, setPro
           <a href="/" onClick={(event) => navigatePage(event, 'home')}>Home</a>
           <div className={productMenuDismissed ? 'nav-products is-dismissed' : 'nav-products'} onMouseEnter={() => setProductMenuDismissed(false)} onFocusCapture={() => setProductMenuDismissed(false)}>
             <a className="nav-products-link" href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>Products</a>
-            <div className="product-dropdown">{collections.slice(0, 4).map((item, index) => <a href="/#collections" key={item.name} onClick={(event) => openProductFromNavigation(event, item)}>{['Red', 'Dholpur Beige', 'Bansi Pink', 'Dholpur Pink'][index]}</a>)}</div>
+            <div className="product-dropdown">{stoneNavItems.map((item) => <a href="/#collections" key={item.name} onClick={(event) => openProductFromNavigation(event, item)}>{item.name.replace(' Sandstone', '')}</a>)}</div>
           </div>
           <div className={productMenuDismissed ? 'nav-company is-dismissed' : 'nav-company'} onMouseEnter={() => setProductMenuDismissed(false)} onFocusCapture={() => setProductMenuDismissed(false)}>
             <a className="nav-company-link" href="/about-us" onClick={(event) => navigatePage(event, 'about')}>Company</a>
@@ -46,13 +47,14 @@ export function SiteHeader({ menuOpen, setMenuOpen, productMenuDismissed, setPro
   )
 }
 
-export function SiteFooter({ siteSettings, navigatePage, openEnquiry }) {
+export function SiteFooter({ siteSettings, collections = fallbackCollections, navigatePage, openEnquiry }) {
+  const footerProducts = collections.slice(0, 6).map((item) => item.name)
   return (
     <footer className="site-footer stone-grain" id="contact">
       <div className="footer-inner">
         <div className="footer-main">
           <div className="footer-location-group"><div className="footer-locations">{siteSettings.locations.map((location) => <div className="footer-location-card" key={location.type}><span className="location-type">{location.type}</span><h3>{location.name}</h3><p>{location.address}</p><a href={location.mapUrl} target="_blank" rel="noreferrer">VIEW ON GOOGLE MAPS ↗</a></div>)}</div></div>
-          <div className="footer-column"><span className="footer-column-heading">OUR PRODUCTS</span>{['Agra Red Sandstone', 'Dholpur Beige Sandstone', 'Bansi Pink Sandstone', 'Dholpur Pink Sandstone', 'Embossed Wall Tile', 'Stone Jali & Mehrab'].map((name) => <a key={name} href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>{name}</a>)}</div>
+          <div className="footer-column"><span className="footer-column-heading">OUR PRODUCTS</span>{footerProducts.map((name) => <a key={name} href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>{name}</a>)}</div>
           <div className="footer-column"><span className="footer-column-heading">QUICK LINKS</span><a href="/" onClick={(event) => navigatePage(event, 'home')}>Home</a><a href="/about-us" onClick={(event) => navigatePage(event, 'about')}>About Us</a><a href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>Collections</a><a href="/#applications" onClick={(event) => navigatePage(event, 'home', 'applications')}>Applications</a><a href="/infrastructure" onClick={(event) => navigatePage(event, 'infrastructure')}>Infrastructure</a></div>
           <div className="footer-column footer-contact">
             <span className="footer-column-heading">CONTACT</span>
