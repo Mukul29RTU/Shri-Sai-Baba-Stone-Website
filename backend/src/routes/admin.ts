@@ -3,6 +3,7 @@ import { createSignedUpload, destroyCloudinaryAsset } from '../lib/cloudinary.js
 import {
   DEFAULT_CONTACT_SETTINGS,
   DEFAULT_CONTENT_SETTINGS,
+  DEFAULT_JOURNEY_STATS,
   DEFAULT_NOTIFICATION_SETTINGS,
   formatInquiry,
   formatProduct,
@@ -339,13 +340,14 @@ adminRoutes.delete('/products/:id', async (c) => {
 
 // Website settings & content
 adminRoutes.get('/settings', async (c) => {
-  const [contact, content, notifications] = await Promise.all([
+  const [contact, content, journey, notifications] = await Promise.all([
     getSetting(c.env.DB, 'contact', DEFAULT_CONTACT_SETTINGS),
     getSetting(c.env.DB, 'content', DEFAULT_CONTENT_SETTINGS),
+    getSetting(c.env.DB, 'journey', DEFAULT_JOURNEY_STATS),
     getSetting(c.env.DB, 'notifications', DEFAULT_NOTIFICATION_SETTINGS),
   ])
 
-  return c.json({ contact, content, notifications })
+  return c.json({ contact, content, journey, notifications })
 })
 
 adminRoutes.put('/settings', async (c) => {
@@ -359,17 +361,19 @@ adminRoutes.put('/settings', async (c) => {
   const writes: Promise<void>[] = []
   if (parsed.data.contact) writes.push(setSetting(c.env.DB, 'contact', parsed.data.contact))
   if (parsed.data.content) writes.push(setSetting(c.env.DB, 'content', parsed.data.content))
+  if (parsed.data.journey) writes.push(setSetting(c.env.DB, 'journey', parsed.data.journey))
   if (parsed.data.notifications) writes.push(setSetting(c.env.DB, 'notifications', parsed.data.notifications))
 
   await Promise.all(writes)
 
-  const [contact, content, notifications] = await Promise.all([
+  const [contact, content, journey, notifications] = await Promise.all([
     getSetting(c.env.DB, 'contact', DEFAULT_CONTACT_SETTINGS),
     getSetting(c.env.DB, 'content', DEFAULT_CONTENT_SETTINGS),
+    getSetting(c.env.DB, 'journey', DEFAULT_JOURNEY_STATS),
     getSetting(c.env.DB, 'notifications', DEFAULT_NOTIFICATION_SETTINGS),
   ])
 
-  return c.json({ contact, content, notifications })
+  return c.json({ contact, content, journey, notifications })
 })
 
 // Cloudinary signed direct-upload endpoints

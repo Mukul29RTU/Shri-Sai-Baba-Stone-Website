@@ -32,6 +32,14 @@ const DEFAULT_CONTENT = {
   intro: 'Dholpur stone and architectural details, shaped with care for spaces that feel like they have always belonged.',
 }
 
+const DEFAULT_JOURNEY = [
+  { value: '15', suffix: '+', label: 'Years of experience', detail: 'Established in 2010' },
+  { value: 'XX', suffix: '+', label: 'Clients served', detail: 'Across projects and locations' },
+  { value: 'XX', suffix: '%', label: 'Client satisfaction', detail: 'Replace with verified rate' },
+  { value: 'XX', suffix: '+', label: 'Production', detail: 'Add capacity and unit' },
+  { value: 'XX', suffix: '+', label: 'Skilled workforce', detail: 'Craftsmanship in every detail' },
+]
+
 const DEFAULT_NOTIFICATIONS = { inquiry: true, product: false, weekly: true }
 
 export default function AdminPortal() {
@@ -57,6 +65,7 @@ export default function AdminPortal() {
   const [savingContent, setSavingContent] = useState(false)
   const [savingSettings, setSavingSettings] = useState(false)
   const [content, setContent] = useState(DEFAULT_CONTENT)
+  const [journey, setJourney] = useState(DEFAULT_JOURNEY)
   const [notifications, setNotifications] = useState(DEFAULT_NOTIFICATIONS)
   const [siteSettings, setSiteSettings] = useState(readSiteSettings)
 
@@ -87,6 +96,7 @@ export default function AdminPortal() {
         }
       }
       if (settingsRes?.content) setContent(settingsRes.content)
+      if (Array.isArray(settingsRes?.journey) && settingsRes.journey.length > 0) setJourney(settingsRes.journey)
       if (settingsRes?.notifications) setNotifications(settingsRes.notifications)
       setOfflineNotice('')
     } catch (error) {
@@ -271,9 +281,10 @@ export default function AdminPortal() {
   async function saveContent() {
     setSavingContent(true)
     try {
-      const res = await updateAdminSettings({ content })
+      const res = await updateAdminSettings({ content, journey })
       if (res?.content) setContent(res.content)
-      setToast('Website content saved')
+      if (Array.isArray(res?.journey)) setJourney(res.journey)
+      setToast('Website content & journey numbers saved')
     } catch (error) {
       setToast(error.message || 'Could not save website content')
     } finally {
@@ -337,7 +348,7 @@ export default function AdminPortal() {
       {page === 'overview' && <OverviewPage user={user} overview={overview} inquiries={inquiries} products={products} activityDays={activityDays} onActivityDaysChange={setActivityDays} onNavigate={navigate} onStatusChange={setInquiryStatus} />}
       {page === 'inquiries' && <InquiriesPage inquiries={visibleInquiries} search={search} onSearch={setSearch} statusFilter={statusFilter} onFilter={setStatusFilter} onStatusChange={setInquiryStatus} onDelete={handleDeleteInquiry} />}
       {page === 'products' && <ProductsPage products={products} onAdd={() => setProductModal(true)} onToggle={toggleProduct} onDelete={handleDeleteProduct} />}
-      {page === 'content' && <ContentPage content={content} onChange={setContent} onSave={saveContent} saving={savingContent} />}
+      {page === 'content' && <ContentPage content={content} onChange={setContent} journey={journey} onJourneyChange={setJourney} onSave={saveContent} saving={savingContent} />}
       {page === 'settings' && <SettingsPage user={user} siteSettings={siteSettings} notifications={notifications} onNotificationsChange={setNotifications} onSiteSettingsChange={setSiteSettings} onSaveSiteSettings={saveSiteSettings} onSaveNotifications={saveNotifications} saving={savingSettings} onToast={setToast} />}
     </AdminShell>
   )

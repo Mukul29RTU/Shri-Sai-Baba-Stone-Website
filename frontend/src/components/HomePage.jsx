@@ -2,7 +2,14 @@ import { collections as fallbackCollections, filters, stoneApplications } from '
 import { ArrowIcon } from './Icons.jsx'
 import { AboutContent, InfrastructureContent } from './SharedSections.jsx'
 
-export function HomePage({ collections = fallbackCollections, heroContent, activeFilter, setActiveFilter, openCollection, navigatePage }) {
+export function HomePage({ collections = fallbackCollections, heroContent, journeyStats, activeFilter, setActiveFilter, openCollection, navigatePage }) {
+  const stats = Array.isArray(journeyStats) && journeyStats.length > 0 ? journeyStats : [
+    { value: '15', suffix: '+', label: 'Years of experience', detail: 'Established in 2010' },
+    { value: 'XX', suffix: '+', label: 'Clients served', detail: 'Across projects and locations' },
+    { value: 'XX', suffix: '%', label: 'Client satisfaction', detail: 'Replace with verified rate' },
+    { value: 'XX', suffix: '+', label: 'Production', detail: 'Add capacity and unit' },
+    { value: 'XX', suffix: '+', label: 'Skilled workforce', detail: 'Craftsmanship in every detail' },
+  ]
   const visibleCollections = activeFilter === 'All collections' ? collections : collections.filter((item) => item.type === activeFilter)
   const headline = heroContent?.headline || 'Grounded in heritage. Made to endure.'
   const intro = heroContent?.intro || 'Dholpur stone and architectural details, shaped with care for spaces that feel like they have always belonged.'
@@ -57,11 +64,13 @@ export function HomePage({ collections = fallbackCollections, heroContent, activ
         <div className="stats-inner">
           <div className="stats-heading"><p className="eyebrow"><span /> OUR JOURNEY IN NUMBERS</p><h2>Experience you can trust.<br /><em>Strength you can count on.</em></h2></div>
           <div className="stats-grid">
-            <article className="stat-card stat-card-featured"><span className="stat-number">15<span>+</span></span><span className="stat-label">Years of experience</span><span className="stat-detail">Established in 2010</span></article>
-            <article className="stat-card"><span className="stat-number">XX<span>+</span></span><span className="stat-label">Clients served</span><span className="stat-detail">Across projects and locations</span></article>
-            <article className="stat-card"><span className="stat-number">XX<span>%</span></span><span className="stat-label">Client satisfaction</span><span className="stat-detail">Replace with verified rate</span></article>
-            <article className="stat-card"><span className="stat-number">XX<span>+</span></span><span className="stat-label">Production</span><span className="stat-detail">Add capacity and unit</span></article>
-            <article className="stat-card"><span className="stat-number">XX<span>+</span></span><span className="stat-label">Skilled workforce</span><span className="stat-detail">Craftsmanship in every detail</span></article>
+            {stats.map((stat, index) => (
+              <article className={`stat-card${index === 0 ? ' stat-card-featured' : ''}`} key={`${stat.label}-${index}`}>
+                <span className="stat-number">{stat.value}<span>{stat.suffix}</span></span>
+                <span className="stat-label">{stat.label}</span>
+                <span className="stat-detail">{stat.detail}</span>
+              </article>
+            ))}
           </div>
         </div>
       </section>

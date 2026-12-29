@@ -107,6 +107,13 @@ export interface ContentSettings {
   intro: string
 }
 
+export interface JourneyStat {
+  value: string
+  suffix: string
+  label: string
+  detail: string
+}
+
 export interface NotificationSettings {
   inquiry: boolean
   product: boolean

@@ -82,6 +82,13 @@ const locationSchema = z.object({
   mapUrl: httpUrlSchema,
 })
 
+const journeyStatSchema = z.object({
+  value: z.string().trim().min(1, 'Value is required').max(20),
+  suffix: z.string().trim().max(10).optional().default(''),
+  label: z.string().trim().min(1, 'Label is required').max(60),
+  detail: z.string().trim().max(100).optional().default(''),
+})
+
 export const updateSettingsSchema = z.object({
   contact: z
     .object({
@@ -97,6 +104,7 @@ export const updateSettingsSchema = z.object({
       intro: z.string().trim().min(5).max(500),
     })
     .optional(),
+  journey: z.array(journeyStatSchema).min(1).max(8).optional(),
   notifications: z
     .object({
       inquiry: z.boolean(),

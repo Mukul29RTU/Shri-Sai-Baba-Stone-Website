@@ -2,6 +2,7 @@ import { Hono } from 'hono'
 import {
   DEFAULT_CONTACT_SETTINGS,
   DEFAULT_CONTENT_SETTINGS,
+  DEFAULT_JOURNEY_STATS,
   formatProduct,
   formatTeamMember,
   generateInquiryCode,
@@ -13,16 +14,18 @@ import type { AppEnv, ProductRow, TeamMemberRow } from '../types.js'
 
 export const publicRoutes = new Hono<AppEnv>()
 
-// Public site settings (contact info, locations, hero content)
+// Public site settings (contact info, locations, hero content, journey stats)
 publicRoutes.get('/site', async (c) => {
-  const [contact, content] = await Promise.all([
+  const [contact, content, journey] = await Promise.all([
     getSetting(c.env.DB, 'contact', DEFAULT_CONTACT_SETTINGS),
     getSetting(c.env.DB, 'content', DEFAULT_CONTENT_SETTINGS),
+    getSetting(c.env.DB, 'journey', DEFAULT_JOURNEY_STATS),
   ])
 
   return c.json({
     ...contact,
     content,
+    journey,
   })
 })
 

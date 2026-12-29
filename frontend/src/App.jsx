@@ -15,6 +15,14 @@ const DEFAULT_HERO_CONTENT = {
   intro: 'Dholpur stone and architectural details, shaped with care for spaces that feel like they have always belonged.',
 }
 
+const DEFAULT_JOURNEY_STATS = [
+  { value: '15', suffix: '+', label: 'Years of experience', detail: 'Established in 2010' },
+  { value: 'XX', suffix: '+', label: 'Clients served', detail: 'Across projects and locations' },
+  { value: 'XX', suffix: '%', label: 'Client satisfaction', detail: 'Replace with verified rate' },
+  { value: 'XX', suffix: '+', label: 'Production', detail: 'Add capacity and unit' },
+  { value: 'XX', suffix: '+', label: 'Skilled workforce', detail: 'Craftsmanship in every detail' },
+]
+
 function getPageFromPath(pathname) {
   const path = pathname.replace(/\/+$/, '') || '/'
   if (path === '/about-us') return 'about'
@@ -27,6 +35,7 @@ function getPageFromPath(pathname) {
 function WebsiteApp() {
   const [siteSettings, setSiteSettings] = useState(readSiteSettings)
   const [heroContent, setHeroContent] = useState(DEFAULT_HERO_CONTENT)
+  const [journeyStats, setJourneyStats] = useState(DEFAULT_JOURNEY_STATS)
   const [collections, setCollections] = useState(fallbackCollections)
   const [page, setPage] = useState(() => getPageFromPath(window.location.pathname))
   const [activeFilter, setActiveFilter] = useState('All collections')
@@ -68,6 +77,9 @@ function WebsiteApp() {
             headline: site.content.headline || DEFAULT_HERO_CONTENT.headline,
             intro: site.content.intro || DEFAULT_HERO_CONTENT.intro,
           })
+        }
+        if (Array.isArray(site.journey) && site.journey.length > 0) {
+          setJourneyStats(site.journey)
         }
       } catch {
         // Keep local defaults when API is unavailable
@@ -213,7 +225,7 @@ function WebsiteApp() {
           : page === 'contact' ? <ContactPage onSubmit={handleEnquirySubmit} selectedInterest={selectedInterest} onInterestChange={setSelectedInterest} selectedProductName={selectedProductName} onProductNameChange={setSelectedProductName} formMessage={formMessage} submitting={enquirySubmitting} siteSettings={siteSettings} />
           : page === 'infrastructure' ? <InfrastructurePage />
           : selectedCollection ? <CataloguePage selectedCollection={selectedCollection} activeFinish={activeFinish} setActiveFinish={setActiveFinish} activeCncDesign={activeCncDesign} setActiveCncDesign={setActiveCncDesign} setZoomImage={setZoomImage} onBack={() => { setSelectedCollection(null); setZoomImage(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }} onEnquiry={selectCollectionForEnquiry} />
-          : <HomePage collections={collections} heroContent={heroContent} activeFilter={activeFilter} setActiveFilter={setActiveFilter} openCollection={openCollection} navigatePage={navigatePage} />}
+          : <HomePage collections={collections} heroContent={heroContent} journeyStats={journeyStats} activeFilter={activeFilter} setActiveFilter={setActiveFilter} openCollection={openCollection} navigatePage={navigatePage} />}
       </main>
       <SiteFooter siteSettings={siteSettings} collections={collections} navigatePage={navigatePage} openEnquiry={() => setEnquiryOpen(true)} />
 

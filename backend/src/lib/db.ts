@@ -2,6 +2,7 @@ import type {
   ContactSettings,
   ContentSettings,
   InquiryRow,
+  JourneyStat,
   NotificationSettings,
   ProductRow,
   TeamMemberRow,
@@ -31,6 +32,14 @@ export const DEFAULT_CONTENT_SETTINGS: ContentSettings = {
   headline: 'Grounded in heritage. Made to endure.',
   intro: 'Dholpur stone and architectural details, shaped with care for spaces that feel like they have always belonged.',
 }
+
+export const DEFAULT_JOURNEY_STATS: JourneyStat[] = [
+  { value: '15', suffix: '+', label: 'Years of experience', detail: 'Established in 2010' },
+  { value: 'XX', suffix: '+', label: 'Clients served', detail: 'Across projects and locations' },
+  { value: 'XX', suffix: '%', label: 'Client satisfaction', detail: 'Replace with verified rate' },
+  { value: 'XX', suffix: '+', label: 'Production', detail: 'Add capacity and unit' },
+  { value: 'XX', suffix: '+', label: 'Skilled workforce', detail: 'Craftsmanship in every detail' },
+]
 
 export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
   inquiry: true,

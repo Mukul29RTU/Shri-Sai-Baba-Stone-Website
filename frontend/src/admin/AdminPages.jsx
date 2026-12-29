@@ -120,11 +120,29 @@ export function ProductsPage({ products, onAdd, onToggle, onDelete }) {
   )
 }
 
-export function ContentPage({ content, onChange, onSave, saving = false }) {
+export function ContentPage({ content, onChange, journey = [], onJourneyChange, onSave, saving = false }) {
+  function updateStat(index, field, value) {
+    onJourneyChange(journey.map((stat, statIndex) => (statIndex === index ? { ...stat, [field]: value } : stat)))
+  }
+
   return (
     <>
       <div className="admin-page-heading"><div><span className="admin-overline">YOUR BRAND, YOUR STORY</span><h1>Website content</h1><p>Shape the first impression visitors get from your website.</p></div><button className="admin-button admin-button-primary" type="button" disabled={saving} onClick={onSave}>{saving ? 'Saving...' : 'Save changes'} <AdminIcon name="check" size={16} /></button></div>
       <div className="admin-content-editor"><section className="admin-card admin-edit-card"><div className="admin-card-heading"><div><h2>Homepage introduction</h2><p>Make it unmistakably yours.</p></div></div><label>Hero headline<input value={content.headline} onChange={(event) => onChange({ ...content, headline: event.target.value })} /></label><label>Introduction<textarea rows="4" value={content.intro} onChange={(event) => onChange({ ...content, intro: event.target.value })} /></label><div className="admin-editor-note"><span>✦</span><p>Thoughtful words help people connect with the craft and care behind your stone.</p></div></section><section className="admin-card admin-preview-card"><div className="admin-card-heading"><div><h2>Live preview</h2><p>Homepage · Above the fold</p></div><span className="admin-preview-live"><i /> PREVIEW</span></div><div className="admin-live-preview"><img src="/images/carved-sandstone-courtyard.jpg" alt="Carved sandstone courtyard" /><div><span>THE SOUL OF STONE</span><h3>{content.headline}</h3><p>{content.intro}</p><button type="button">Explore our collections →</button></div></div></section></div>
+      <section className="admin-card admin-edit-card" style={{ marginTop: '20px' }}>
+        <div className="admin-card-heading"><div><h2>Our journey in numbers</h2><p>Edit the 5 stat cards shown on the homepage.</p></div></div>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))', gap: '16px' }}>
+          {journey.map((stat, index) => (
+            <fieldset className="admin-location-fieldset" key={index}>
+              <legend>{index === 0 ? 'Featured stat' : `Stat ${index + 1}`}</legend>
+              <label>Number<input required value={stat.value} placeholder="e.g. 250" onChange={(event) => updateStat(index, 'value', event.target.value)} /></label>
+              <label>Suffix<input value={stat.suffix} placeholder="e.g. + or %" onChange={(event) => updateStat(index, 'suffix', event.target.value)} /></label>
+              <label>Label<input required value={stat.label} placeholder="e.g. Clients served" onChange={(event) => updateStat(index, 'label', event.target.value)} /></label>
+              <label>Short detail<input value={stat.detail} placeholder="e.g. Across India" onChange={(event) => updateStat(index, 'detail', event.target.value)} /></label>
+            </fieldset>
+          ))}
+        </div>
+      </section>
     </>
   )
 }
