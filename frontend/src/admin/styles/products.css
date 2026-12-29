@@ -10,7 +10,7 @@
 
 .admin-products-grid {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(235px, 1fr));
   gap: 15px;
 }
 
@@ -100,23 +100,37 @@
 
 .admin-product-meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 8px;
   padding-top: 9px;
   border-top: 1px solid #f1ede7;
   color: #998e80;
-  font-size: 8px;
+  font-size: 9px;
+}
+
+.admin-product-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
 }
 
 .admin-product-meta button {
-  padding: 4px 8px;
-  border: 1px solid #eae3d9;
+  padding: 5px 10px;
+  border: 1px solid #dfe3e7;
   border-radius: 4px;
   background: white;
-  color: #75583c;
+  color: #3f4850;
   cursor: pointer;
-  font-size: 8px;
+  font-size: 10px;
   font-weight: 700;
+}
+
+.admin-product-meta button.is-edit {
+  border-color: #2f363d;
+  background: #2f363d;
+  color: #ffffff;
 }
 
 .admin-edit-card textarea {
@@ -249,5 +263,11 @@
   border-color: #dfe3e7;
   border-radius: 4px;
   color: #4c5660;
+}
+
+.admin-product-meta button.is-edit {
+  border-color: #2f363d;
+  background: #2f363d;
+  color: #ffffff;
 }
 
