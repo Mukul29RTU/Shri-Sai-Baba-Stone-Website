@@ -1,9 +1,12 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { cncStoneDesigns as starterCncDesigns, craftGalleries } from '../data/siteData.js'
 import { optimizeCloudinaryUrl, uploadImageToCloudinary } from '../services/api.js'
 import AdminIcon from './AdminIcon.jsx'
 
 const STARTER_SURFACE_NAMES = ['Natural', 'Honed', 'Shot Blast', 'Slabs', 'Cut Sizes']
+const DEFAULT_CATEGORIES = ['Natural stone', 'Architectural details', 'CNC products']
+const DEFAULT_TYPES = ['Stone', 'Jali', 'Mehrab', 'Details', 'CNC Products']
+const NEW_OPTION_VALUE = '__new__'
 
 function createInitialForm(product) {
   if (!product) {
@@ -61,14 +64,45 @@ function createInitialForm(product) {
   }
 }
 
-export default function ProductEditorModal({ product, onClose, onSave, saving = false }) {
+export default function ProductEditorModal({ product, allProducts = [], onClose, onSave, saving = false }) {
   const isEditing = Boolean(product?.id)
   const [tab, setTab] = useState('basic')
   const [form, setForm] = useState(() => createInitialForm(product))
+  const [addingNewCategory, setAddingNewCategory] = useState(false)
+  const [newCategoryName, setNewCategoryName] = useState('')
+  const [addingNewType, setAddingNewType] = useState(false)
+  const [newTypeName, setNewTypeName] = useState('')
   const [uploadingKey, setUploadingKey] = useState('')
   const [localError, setLocalError] = useState('')
 
-  const isStone = form.type === 'Stone'
+  const categoryOptions = useMemo(() => {
+    const seen = new Set()
+    const list = []
+    for (const value of [...DEFAULT_CATEGORIES, ...allProducts.map((p) => p.category), form.category]) {
+      const clean = String(value || '').trim()
+      if (clean && !seen.has(clean.toLowerCase())) {
+        seen.add(clean.toLowerCase())
+        list.push(clean)
+      }
+    }
+    return list
+  }, [allProducts, form.category])
+
+  const typeOptions = useMemo(() => {
+    const seen = new Set()
+    const list = []
+    for (const value of [...DEFAULT_TYPES, ...allProducts.map((p) => p.type), form.type]) {
+      const clean = String(value || '').trim()
+      if (clean && !seen.has(clean.toLowerCase())) {
+        seen.add(clean.toLowerCase())
+        list.push(clean)
+      }
+    }
+    return list
+  }, [allProducts, form.type])
+
+  const effectiveType = addingNewType ? newTypeName.trim() : form.type
+  const isStone = effectiveType === 'Stone'
   const busy = saving || Boolean(uploadingKey)
 
   function updateField(field, value) {
@@ -245,6 +279,21 @@ export default function ProductEditorModal({ product, onClose, onSave, saving = 
       return
     }
 
+    const finalCategory = addingNewCategory ? newCategoryName.trim() : form.category.trim()
+    const finalType = addingNewType ? newTypeName.trim() : form.type.trim()
+
+    if (!finalCategory) {
+      setTab('basic')
+      setLocalError('Please choose an existing category or enter a new category name.')
+      return
+    }
+
+    if (!finalType) {
+      setTab('basic')
+      setLocalError('Please choose an existing collection filter or enter a new one.')
+      return
+    }
+
     const cleanSurfaces = form.surfaces
       .map((s) => ({
         name: s.name.trim(),
@@ -277,8 +326,8 @@ export default function ProductEditorModal({ product, onClose, onSave, saving = 
 
     const payload = {
       name: form.name.trim(),
-      category: form.category,
-      type: form.type,
+      category: finalCategory,
+      type: finalType,
       tag: form.tag.trim(),
       detail: form.detail.trim(),
       status: form.status,
@@ -329,20 +378,56 @@ export default function ProductEditorModal({ product, onClose, onSave, saving = 
               <div className="admin-modal-grid">
                 <label>Product name<input value={form.name} onChange={(e) => updateField('name', e.target.value)} placeholder="e.g. Bansi Pink Sandstone" required /></label>
                 <label>Category
-                  <select value={form.category} onChange={(e) => updateField('category', e.target.value)}>
-                    <option>Natural stone</option>
-                    <option>Architectural details</option>
-                    <option>CNC products</option>
+                  <select
+                    value={addingNewCategory ? NEW_OPTION_VALUE : form.category}
+                    onChange={(e) => {
+                      if (e.target.value === NEW_OPTION_VALUE) {
+                        setAddingNewCategory(true)
+                      } else {
+                        setAddingNewCategory(false)
+                        setNewCategoryName('')
+                        updateField('category', e.target.value)
+                      }
+                    }}
+                  >
+                    {categoryOptions.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
+                    <option value={NEW_OPTION_VALUE}>+ Add new category...</option>
                   </select>
+                  {addingNewCategory && (
+                    <input
+                      value={newCategoryName}
+                      onChange={(e) => setNewCategoryName(e.target.value)}
+                      placeholder="Enter new category name"
+                      autoFocus
+                    />
+                  )}
                 </label>
                 <label>Collection filter
-                  <select value={form.type} onChange={(e) => { updateField('type', e.target.value); if (tab === 'surfaces' && e.target.value !== 'Stone') setTab('basic') }}>
-                    <option>Stone</option>
-                    <option>Jali</option>
-                    <option>Mehrab</option>
-                    <option>Details</option>
-                    <option>CNC Products</option>
+                  <select
+                    value={addingNewType ? NEW_OPTION_VALUE : form.type}
+                    onChange={(e) => {
+                      if (e.target.value === NEW_OPTION_VALUE) {
+                        setAddingNewType(true)
+                        if (tab === 'surfaces') setTab('basic')
+                      } else {
+                        setAddingNewType(false)
+                        setNewTypeName('')
+                        updateField('type', e.target.value)
+                        if (tab === 'surfaces' && e.target.value !== 'Stone') setTab('basic')
+                      }
+                    }}
+                  >
+                    {typeOptions.map((opt) => <option key={opt} value={opt}>{opt}</option>)}
+                    <option value={NEW_OPTION_VALUE}>+ Add new collection filter...</option>
                   </select>
+                  {addingNewType && (
+                    <input
+                      value={newTypeName}
+                      onChange={(e) => setNewTypeName(e.target.value)}
+                      placeholder="e.g. Marble, Cobbles, Wall Panels"
+                      autoFocus
+                    />
+                  )}
                 </label>
                 <label>Short tag<input value={form.tag} onChange={(e) => updateField('tag', e.target.value)} placeholder="e.g. Soft pink tones" /></label>
               </div>

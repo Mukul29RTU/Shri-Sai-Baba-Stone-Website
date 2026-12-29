@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { collections as fallbackCollections, filters, stoneApplications } from '../data/siteData.js'
+import { useMemo, useState } from 'react'
+import { collections as fallbackCollections, filters as baseFilters, stoneApplications } from '../data/siteData.js'
 import { ArrowIcon } from './Icons.jsx'
 import { AboutContent, InfrastructureContent } from './SharedSections.jsx'
 
@@ -14,6 +14,17 @@ export function HomePage({ collections = fallbackCollections, heroContent, journ
     { value: 'XX', suffix: '+', label: 'Production', detail: 'Add capacity and unit' },
     { value: 'XX', suffix: '+', label: 'Skilled workforce', detail: 'Craftsmanship in every detail' },
   ]
+  const availableFilters = useMemo(() => {
+    const seen = new Set(baseFilters)
+    const dynamic = [...baseFilters]
+    for (const item of collections) {
+      if (item.type && !seen.has(item.type)) {
+        seen.add(item.type)
+        dynamic.push(item.type)
+      }
+    }
+    return dynamic
+  }, [collections])
   const filteredCollections = activeFilter === 'All collections' ? collections : collections.filter((item) => item.type === activeFilter)
   const hasMoreCollections = filteredCollections.length > HOME_COLLECTION_LIMIT
   const visibleCollections = showAllCollections ? filteredCollections : filteredCollections.slice(0, HOME_COLLECTION_LIMIT)
@@ -42,7 +53,7 @@ export function HomePage({ collections = fallbackCollections, heroContent, journ
           <div className="collection-toolbar">
             <span>EXPLORE BY COLLECTION</span>
             <div className="filter-list" role="group" aria-label="Filter collections">
-              {filters.map((filter) => <button className={activeFilter === filter ? 'filter-button active' : 'filter-button'} key={filter} type="button" aria-pressed={activeFilter === filter} onClick={() => { setActiveFilter(filter); setShowAllCollections(false) }}>{filter}</button>)}
+              {availableFilters.map((filter) => <button className={activeFilter === filter ? 'filter-button active' : 'filter-button'} key={filter} type="button" aria-pressed={activeFilter === filter} onClick={() => { setActiveFilter(filter); setShowAllCollections(false) }}>{filter}</button>)}
             </div>
           </div>
           <div className="collection-grid">

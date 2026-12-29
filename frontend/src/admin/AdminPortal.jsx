@@ -341,7 +341,7 @@ export default function AdminPortal() {
   const pageTitle = { overview: 'Overview', inquiries: 'Inquiries', products: 'Products', content: 'Website content', settings: 'Settings' }[page] || 'Overview'
 
   return (
-    <AdminShell user={user} page={page} menuOpen={menuOpen} setMenuOpen={setMenuOpen} siteSettings={siteSettings} navigate={navigate} logout={logout} toast={toast} setToast={setToast} pageTitle={pageTitle} productModal={productModal} editingProduct={editingProduct} closeProductModal={closeProductModal} saveProduct={saveProduct} savingProduct={savingProduct} newInquiriesCount={newInquiriesCount} offlineNotice={offlineNotice}>
+    <AdminShell user={user} page={page} menuOpen={menuOpen} setMenuOpen={setMenuOpen} siteSettings={siteSettings} navigate={navigate} logout={logout} toast={toast} setToast={setToast} pageTitle={pageTitle} productModal={productModal} editingProduct={editingProduct} allProducts={products} closeProductModal={closeProductModal} saveProduct={saveProduct} savingProduct={savingProduct} newInquiriesCount={newInquiriesCount} offlineNotice={offlineNotice}>
       {page === 'overview' && <OverviewPage user={user} overview={overview} inquiries={inquiries} products={products} activityDays={activityDays} onActivityDaysChange={setActivityDays} onNavigate={navigate} onStatusChange={setInquiryStatus} />}
       {page === 'inquiries' && <InquiriesPage inquiries={visibleInquiries} search={search} onSearch={setSearch} statusFilter={statusFilter} onFilter={setStatusFilter} onStatusChange={setInquiryStatus} onDelete={handleDeleteInquiry} />}
       {page === 'products' && <ProductsPage products={products} onAdd={openAddProductModal} onEdit={openEditProductModal} onToggle={toggleProduct} onDelete={handleDeleteProduct} />}

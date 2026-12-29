@@ -23,7 +23,7 @@ export function Announcement({ siteSettings }) {
 }
 
 export function SiteHeader({ collections = fallbackCollections, menuOpen, setMenuOpen, productMenuDismissed, setProductMenuDismissed, navigatePage, openProductFromNavigation, closeMenu, openEnquiry }) {
-  const stoneNavItems = collections.filter((item) => item.type === 'Stone').slice(0, 6)
+  const stoneNavItems = collections.filter((item) => item.type === 'Stone').slice(0, 4)
   return (
     <header className="site-header">
       <div className="header-inner">

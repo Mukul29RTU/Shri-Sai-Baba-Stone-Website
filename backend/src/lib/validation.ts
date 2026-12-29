@@ -77,7 +77,7 @@ export const createProductSchema = z.object({
   name: z.string().trim().min(2, 'Product name is required').max(120),
   slug: z.string().trim().max(100).optional(),
   category: z.string().trim().min(2).max(80).optional().default('Natural stone'),
-  type: z.enum(['Stone', 'Jali', 'Mehrab', 'Details', 'CNC Products']).optional().default('Stone'),
+  type: z.string().trim().min(1, 'Collection type is required').max(60).optional().default('Stone'),
   enquiryCategory: z.string().trim().max(120).optional(),
   tag: z.string().trim().max(80).optional().default(''),
   detail: z.string().trim().max(600).optional().default(''),
