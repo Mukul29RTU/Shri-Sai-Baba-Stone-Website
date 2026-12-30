@@ -114,8 +114,7 @@ export function HomePage({
         <div className="collections-section section-shell">
           <div className="section-heading"><div><p className="eyebrow"><span /> THE COLLECTION</p><h2>Stone, in all <em>its expressions.</em></h2></div></div>
           <div className="collection-toolbar">
-            <span>FILTER BY SUBCATEGORY</span>
-            <div className="filter-list" role="group">
+            <div className="filter-list" role="group" aria-label="Filter by subcategory">
               {availableFilters.map((filter) => (
                 <button
                   className={activeFilter === filter ? 'filter-button active' : 'filter-button'}
