@@ -73,11 +73,44 @@ const galleryCardSchema = z.object({
   imagePublicId: z.string().trim().max(240).nullable().optional(),
 })
 
+const specItemSchema = z.object({
+  label: z.string().trim().min(1, 'Spec label is required').max(80),
+  value: z.string().trim().max(300).optional().default(''),
+})
+
+export const createMainCategorySchema = z.object({
+  name: z.string().trim().min(2, 'Category name is required').max(80),
+  slug: z.string().trim().max(100).optional(),
+  kind: z.enum(['stone', 'carving']).optional().default('stone'),
+  intro: z.string().trim().max(800).optional().default(''),
+  image: imageUrlSchema.optional().default(''),
+  imagePublicId: z.string().trim().max(240).nullable().optional().default(null),
+  specs: z.array(specItemSchema).max(30).optional().default([]),
+  sortOrder: z.number().int().min(0).max(9999).optional().default(0),
+})
+
+export const updateMainCategorySchema = createMainCategorySchema.partial()
+
+export const createSubcategorySchema = z.object({
+  name: z.string().trim().min(2, 'Subcategory name is required').max(80),
+  slug: z.string().trim().max(100).optional(),
+  scope: z.enum(['stone', 'carving']).optional().default('stone'),
+  mainCategoryId: z.number().int().positive().nullable().optional().default(null),
+  intro: z.string().trim().max(800).optional().default(''),
+  image: imageUrlSchema.optional().default(''),
+  imagePublicId: z.string().trim().max(240).nullable().optional().default(null),
+  sortOrder: z.number().int().min(0).max(9999).optional().default(0),
+})
+
+export const updateSubcategorySchema = createSubcategorySchema.partial()
+
 export const createProductSchema = z.object({
   name: z.string().trim().min(2, 'Product name is required').max(120),
   slug: z.string().trim().max(100).optional(),
   category: z.string().trim().min(2).max(80).optional().default('Natural stone'),
   type: z.string().trim().min(1, 'Collection type is required').max(60).optional().default('Stone'),
+  mainCategoryId: z.number().int().positive().nullable().optional().default(null),
+  subcategoryId: z.number().int().positive().nullable().optional().default(null),
   enquiryCategory: z.string().trim().max(120).optional(),
   tag: z.string().trim().max(80).optional().default(''),
   detail: z.string().trim().max(600).optional().default(''),

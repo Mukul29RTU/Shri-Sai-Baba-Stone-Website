@@ -8,16 +8,24 @@ import {
   authLogout,
   authMe,
   authSignup,
+  createAdminCategory,
   createAdminProduct,
+  createAdminSubcategory,
+  deleteAdminCategory,
   deleteAdminInquiry,
   deleteAdminProduct,
+  deleteAdminSubcategory,
+  getAdminCategories,
   getAdminInquiries,
   getAdminOverview,
   getAdminProducts,
   getAdminSettings,
+  getAdminSubcategories,
+  updateAdminCategory,
   updateAdminInquiry,
   updateAdminProduct,
   updateAdminSettings,
+  updateAdminSubcategory,
 } from '../services/api.js'
 import { readSiteSettings, SITE_SETTINGS_STORAGE_KEY } from '../siteSettings.js'
 
@@ -57,6 +65,8 @@ export default function AdminPortal() {
   const [activityDays, setActivityDays] = useState(30)
   const [inquiries, setInquiries] = useState([])
   const [products, setProducts] = useState([])
+  const [mainCategories, setMainCategories] = useState([])
+  const [subcategories, setSubcategories] = useState([])
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('All inquiries')
   const [productModal, setProductModal] = useState(false)
@@ -78,15 +88,19 @@ export default function AdminPortal() {
 
   const loadWorkspace = useCallback(async (days = 30) => {
     try {
-      const [overviewRes, inquiriesRes, productsRes, settingsRes] = await Promise.all([
+      const [overviewRes, inquiriesRes, productsRes, categoriesRes, subcategoriesRes, settingsRes] = await Promise.all([
         getAdminOverview(days),
         getAdminInquiries(),
         getAdminProducts(),
+        getAdminCategories(),
+        getAdminSubcategories(),
         getAdminSettings(),
       ])
       setOverview(overviewRes)
       setInquiries(inquiriesRes?.inquiries ?? [])
       setProducts(productsRes?.products ?? [])
+      setMainCategories(categoriesRes?.categories ?? [])
+      setSubcategories(subcategoriesRes?.subcategories ?? [])
       if (settingsRes?.contact) {
         setSiteSettings(settingsRes.contact)
         try {
@@ -275,6 +289,60 @@ export default function AdminPortal() {
     }
   }
 
+  async function saveCategory(payload, categoryId) {
+    if (categoryId) {
+      const res = await updateAdminCategory(categoryId, payload)
+      if (res?.category) {
+        setMainCategories((items) => items.map((item) => (item.id === categoryId ? res.category : item)))
+      }
+      setToast('Main category updated')
+    } else {
+      const res = await createAdminCategory(payload)
+      if (res?.category) {
+        setMainCategories((items) => [...items, res.category])
+      }
+      setToast('Main category created')
+    }
+  }
+
+  async function handleDeleteCategory(category) {
+    if (!window.confirm(`Delete main category "${category.name}"?`)) return
+    try {
+      await deleteAdminCategory(category.id)
+      setMainCategories((items) => items.filter((item) => item.id !== category.id))
+      setToast(`${category.name} deleted`)
+    } catch (error) {
+      setToast(error.message || 'Could not delete main category')
+    }
+  }
+
+  async function saveSubcategory(payload, subcategoryId) {
+    if (subcategoryId) {
+      const res = await updateAdminSubcategory(subcategoryId, payload)
+      if (res?.subcategory) {
+        setSubcategories((items) => items.map((item) => (item.id === subcategoryId ? res.subcategory : item)))
+      }
+      setToast('Subcategory updated')
+    } else {
+      const res = await createAdminSubcategory(payload)
+      if (res?.subcategory) {
+        setSubcategories((items) => [...items, res.subcategory])
+      }
+      setToast('Subcategory created')
+    }
+  }
+
+  async function handleDeleteSubcategory(subcategory) {
+    if (!window.confirm(`Delete subcategory "${subcategory.name}"?`)) return
+    try {
+      await deleteAdminSubcategory(subcategory.id)
+      setSubcategories((items) => items.filter((item) => item.id !== subcategory.id))
+      setToast(`${subcategory.name} deleted`)
+    } catch (error) {
+      setToast(error.message || 'Could not delete subcategory')
+    }
+  }
+
   async function saveContent() {
     setSavingContent(true)
     try {
@@ -341,10 +409,10 @@ export default function AdminPortal() {
   const pageTitle = { overview: 'Overview', inquiries: 'Inquiries', products: 'Products', content: 'Website content', settings: 'Settings' }[page] || 'Overview'
 
   return (
-    <AdminShell user={user} page={page} menuOpen={menuOpen} setMenuOpen={setMenuOpen} siteSettings={siteSettings} navigate={navigate} logout={logout} toast={toast} setToast={setToast} pageTitle={pageTitle} productModal={productModal} editingProduct={editingProduct} allProducts={products} closeProductModal={closeProductModal} saveProduct={saveProduct} savingProduct={savingProduct} newInquiriesCount={newInquiriesCount} offlineNotice={offlineNotice}>
+    <AdminShell user={user} page={page} menuOpen={menuOpen} setMenuOpen={setMenuOpen} siteSettings={siteSettings} navigate={navigate} logout={logout} toast={toast} setToast={setToast} pageTitle={pageTitle} productModal={productModal} editingProduct={editingProduct} mainCategories={mainCategories} subcategories={subcategories} closeProductModal={closeProductModal} saveProduct={saveProduct} savingProduct={savingProduct} newInquiriesCount={newInquiriesCount} offlineNotice={offlineNotice}>
       {page === 'overview' && <OverviewPage user={user} overview={overview} inquiries={inquiries} products={products} activityDays={activityDays} onActivityDaysChange={setActivityDays} onNavigate={navigate} onStatusChange={setInquiryStatus} />}
       {page === 'inquiries' && <InquiriesPage inquiries={visibleInquiries} search={search} onSearch={setSearch} statusFilter={statusFilter} onFilter={setStatusFilter} onStatusChange={setInquiryStatus} onDelete={handleDeleteInquiry} />}
-      {page === 'products' && <ProductsPage products={products} onAdd={openAddProductModal} onEdit={openEditProductModal} onToggle={toggleProduct} onDelete={handleDeleteProduct} />}
+      {page === 'products' && <ProductsPage products={products} mainCategories={mainCategories} subcategories={subcategories} onAdd={openAddProductModal} onEdit={openEditProductModal} onToggle={toggleProduct} onDelete={handleDeleteProduct} onSaveCategory={saveCategory} onDeleteCategory={handleDeleteCategory} onSaveSubcategory={saveSubcategory} onDeleteSubcategory={handleDeleteSubcategory} />}
       {page === 'content' && <ContentPage content={content} onChange={setContent} journey={journey} onJourneyChange={setJourney} onSave={saveContent} saving={savingContent} />}
       {page === 'settings' && <SettingsPage user={user} siteSettings={siteSettings} notifications={notifications} onNotificationsChange={setNotifications} onSiteSettingsChange={setSiteSettings} onSaveSiteSettings={saveSiteSettings} onSaveNotifications={saveNotifications} saving={savingSettings} onToast={setToast} />}
     </AdminShell>

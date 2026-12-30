@@ -5,6 +5,93 @@ export const dummyStoneImages = [
   'https://images.unsplash.com/photo-1600607687644-c7171b42498f?w=1200&q=85',
 ]
 
+export const defaultMainCategories = [
+  {
+    id: 1,
+    slug: 'agra-red',
+    name: 'Agra Red',
+    kind: 'stone',
+    intro: 'Rich terracotta-red sandstone quarried from the Agra-Dholpur belt, prized for heritage monuments, facades, and heavy-duty paving.',
+    image: dummyStoneImages[0],
+    specs: [
+      { label: 'Colour', value: 'Deep Red / Terracotta' },
+      { label: 'Availability', value: 'Slabs, Tiles, Blocks & Custom Sizes' },
+      { label: 'Edges', value: 'Hand Cut & Machine Cut' },
+      { label: 'Tile Size (cms)', value: '30x30, 40x40, 60x30, 60x60, 60x90' },
+      { label: 'Thickness', value: '15-50 mm (calibrated & uncalibrated)' },
+      { label: 'Slab Size (cms)', value: '120x60 up to 240x120' },
+      { label: 'Density', value: '2.45 - 2.65 g/cm³' },
+      { label: 'Water Absorption', value: '< 1.8% by weight' },
+      { label: 'Compressive Strength', value: '90 - 115 MPa' },
+    ],
+  },
+  {
+    id: 2,
+    slug: 'white-beige-sandstone',
+    name: 'White Beige Sandstone',
+    kind: 'stone',
+    intro: 'Warm ivory and soft beige Dholpur sandstone with fine uniform grain, ideal for contemporary facades, courtyards, and carved details.',
+    image: dummyStoneImages[1],
+    specs: [
+      { label: 'Colour', value: 'Warm White / Soft Beige' },
+      { label: 'Availability', value: 'Slabs, Tiles, Blocks & Wall Cladding' },
+      { label: 'Edges', value: 'Hand Cut & Machine Cut' },
+      { label: 'Tile Size (cms)', value: '30x30, 40x40, 60x30, 60x60, 60x90' },
+      { label: 'Thickness', value: '15-50 mm (calibrated & uncalibrated)' },
+      { label: 'Slab Size (cms)', value: '120x60 up to 240x120' },
+      { label: 'Density', value: '2.38 - 2.55 g/cm³' },
+      { label: 'Water Absorption', value: '< 2.0% by weight' },
+      { label: 'Compressive Strength', value: '85 - 105 MPa' },
+    ],
+  },
+  {
+    id: 3,
+    slug: 'pink-sandstone',
+    name: 'Pink Sandstone',
+    kind: 'stone',
+    intro: 'Subtle rose-pink Bansi Paharpur sandstone renowned for temple architecture, heritage restoration, and intricate stone carving.',
+    image: dummyStoneImages[2],
+    specs: [
+      { label: 'Colour', value: 'Soft Rose Pink / Blush' },
+      { label: 'Availability', value: 'Slabs, Tiles, Blocks & Carving Blocks' },
+      { label: 'Edges', value: 'Hand Cut & Machine Cut' },
+      { label: 'Tile Size (cms)', value: '30x30, 40x40, 60x30, 60x60, 60x90' },
+      { label: 'Thickness', value: '15-50 mm (calibrated & uncalibrated)' },
+      { label: 'Slab Size (cms)', value: '120x60 up to 240x120' },
+      { label: 'Density', value: '2.40 - 2.58 g/cm³' },
+      { label: 'Water Absorption', value: '< 1.9% by weight' },
+      { label: 'Compressive Strength', value: '88 - 110 MPa' },
+    ],
+  },
+  {
+    id: 4,
+    slug: 'carving-work',
+    name: 'Carving Work',
+    kind: 'carving',
+    intro: 'Handcrafted and CNC-assisted architectural stonework shaped by master artisans in Dholpur for temples, residences, and landscapes.',
+    image: '/images/carved-sandstone-courtyard.jpg',
+    specs: [],
+  },
+]
+
+export const defaultSubcategories = [
+  { id: 1, slug: 'natural-finish', name: 'Natural Finish', scope: 'stone', mainCategoryId: null, intro: 'Split natural cleft surface highlighting authentic stone texture and slip resistance.', image: dummyStoneImages[0] },
+  { id: 2, slug: 'honed-finish', name: 'Honed Finish', scope: 'stone', mainCategoryId: null, intro: 'Smooth matte-ground surface with refined tone for interiors and architectural cladding.', image: dummyStoneImages[1] },
+  { id: 3, slug: 'shot-blast-finish', name: 'Shot Blast Finish', scope: 'stone', mainCategoryId: null, intro: 'Textured anti-skid finish ideal for outdoor walkways, driveways, and pool decks.', image: dummyStoneImages[2] },
+  { id: 4, slug: 'slabs', name: 'Slabs', scope: 'stone', mainCategoryId: null, intro: 'Large-format sawn and calibrated sandstone slabs ready for custom fabrication.', image: dummyStoneImages[3] },
+  { id: 5, slug: 'stone-temple', name: 'Stone Temple', scope: 'carving', mainCategoryId: 4, intro: 'Custom-carved sandstone home temples, mandirs, shikhars, and garbhagriha structures.', image: '/images/carved-sandstone-courtyard.jpg' },
+  { id: 6, slug: 'stone-carving', name: 'Stone Carving', scope: 'carving', mainCategoryId: 4, intro: 'Bespoke floral, geometric, and heritage relief panels carved in natural Dholpur stone.', image: '/images/carved-stone-ceiling.jpg' },
+  { id: 7, slug: 'statue', name: 'Statue', scope: 'carving', mainCategoryId: 4, intro: 'Hand-sculpted stone statues, deities, and figurative garden sculptures.', image: '/images/carved-stone-ceiling.jpg' },
+  { id: 8, slug: 'fountain', name: 'Fountain', scope: 'carving', mainCategoryId: 4, intro: 'Tiered courtyard fountains and carved water features for landscapes and villas.', image: '/images/red-stone-waterfront.jpg' },
+  { id: 9, slug: 'stone-jali', name: 'Stone Jali', scope: 'carving', mainCategoryId: 4, intro: 'Precision-cut and hand-finished stone lattice screens for ventilation, shade, and privacy.', image: '/images/jali-screen-pavilion.jpg' },
+  { id: 10, slug: 'jharokha', name: 'Jharokha', scope: 'carving', mainCategoryId: 4, intro: 'Traditional overhanging carved stone balconies and window frames.', image: '/images/carved-archway.jpg' },
+  { id: 11, slug: 'gazebo-hut', name: 'Gazebo / Hut', scope: 'carving', mainCategoryId: 4, intro: 'Carved sandstone garden pavilions, chhatris, and outdoor seating gazebos.', image: '/images/stone-pavilion.jpg' },
+  { id: 12, slug: 'lamps', name: 'Lamps', scope: 'carving', mainCategoryId: 4, intro: 'Carved stone garden lanterns, pillar lamps, and courtyard lighting posts.', image: '/images/carved-stone-ceiling.jpg' },
+  { id: 13, slug: 'benches', name: 'Benches', scope: 'carving', mainCategoryId: 4, intro: 'Durable hand-carved sandstone benches for gardens, temples, and public plazas.', image: '/images/carved-sandstone-courtyard.jpg' },
+  { id: 14, slug: 'cladding', name: 'Cladding', scope: 'carving', mainCategoryId: 4, intro: 'Carved 3D wall cladding tiles and architectural facade panels.', image: '/images/jali-screen-pavilion.jpg' },
+  { id: 15, slug: 'stone-gates', name: 'Stone Gates', scope: 'carving', mainCategoryId: 4, intro: 'Grand carved entrance arches, pillars, and boundary gate structures.', image: '/images/carved-archway.jpg' },
+]
+
 export const collections = [
   ...[
     ['Agra Red Sandstone', 'Shades of warm Agra red, suited to timeless architectural spaces.', 'Natural red tones'],

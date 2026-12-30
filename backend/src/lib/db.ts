@@ -3,9 +3,12 @@ import type {
   ContentSettings,
   InquiryRow,
   JourneyStat,
+  MainCategoryRow,
   NotificationSettings,
   ProductDetailsBundle,
   ProductRow,
+  SpecItem,
+  SubcategoryRow,
   TeamMemberRow,
 } from '../types.js'
 
@@ -83,6 +86,38 @@ function parseProductDetails(raw: string | null | undefined): ProductDetailsBund
   }
 }
 
+export function formatMainCategory(row: MainCategoryRow) {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    kind: row.kind,
+    intro: row.intro,
+    image: row.image_url,
+    imagePublicId: row.image_public_id,
+    specs: safeJsonParse<SpecItem[]>(row.specs_json, []),
+    sortOrder: row.sort_order,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }
+}
+
+export function formatSubcategory(row: SubcategoryRow) {
+  return {
+    id: row.id,
+    slug: row.slug,
+    name: row.name,
+    scope: row.scope,
+    mainCategoryId: row.main_category_id,
+    intro: row.intro,
+    image: row.image_url,
+    imagePublicId: row.image_public_id,
+    sortOrder: row.sort_order,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }
+}
+
 export function formatProduct(row: ProductRow) {
   const details = parseProductDetails(row.gallery_json)
   const storedFinishes = safeJsonParse<string[]>(row.finishes_json, [])
@@ -96,6 +131,10 @@ export function formatProduct(row: ProductRow) {
     name: row.name,
     category: row.category,
     type: row.collection_type,
+    mainCategoryId: row.main_category_id ?? null,
+    subcategoryId: row.subcategory_id ?? null,
+    mainCategoryName: row.main_category_name ?? null,
+    subcategoryName: row.subcategory_name ?? null,
     enquiryCategory: row.enquiry_category || row.name,
     tag: row.tag,
     detail: row.detail,

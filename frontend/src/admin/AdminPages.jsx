@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import AdminIcon from './AdminIcon.jsx'
+import { CategoryEditorModal, SubcategoryEditorModal } from './CategoryManager.jsx'
 
 function formatDateLabel(raw) {
   if (!raw) return ''
@@ -111,11 +113,181 @@ export function InquiriesPage({ inquiries, search, onSearch, statusFilter, onFil
   )
 }
 
-export function ProductsPage({ products, onAdd, onEdit, onToggle, onDelete }) {
+export function ProductsPage({
+  products,
+  mainCategories = [],
+  subcategories = [],
+  onAdd,
+  onEdit,
+  onToggle,
+  onDelete,
+  onSaveCategory,
+  onDeleteCategory,
+  onSaveSubcategory,
+  onDeleteSubcategory,
+}) {
+  const [activeTab, setActiveTab] = useState('products')
+  const [categoryModal, setCategoryModal] = useState(null) // null | { mode: 'add' | 'edit', item?: cat }
+  const [subcategoryModal, setSubcategoryModal] = useState(null) // null | { mode: 'add' | 'edit', item?: sub }
+  const [savingMeta, setSavingMeta] = useState(false)
+
+  async function handleSaveCategory(payload, id) {
+    setSavingMeta(true)
+    try {
+      await onSaveCategory(payload, id)
+      setCategoryModal(null)
+    } finally {
+      setSavingMeta(false)
+    }
+  }
+
+  async function handleSaveSubcategory(payload, id) {
+    setSavingMeta(true)
+    try {
+      await onSaveSubcategory(payload, id)
+      setSubcategoryModal(null)
+    } finally {
+      setSavingMeta(false)
+    }
+  }
+
   return (
     <>
-      <div className="admin-page-heading"><div><span className="admin-overline">YOUR COLLECTIONS</span><h1>Products</h1><p>Click Edit on any product to update specs, surfaces, and CNC designs.</p></div><button className="admin-button admin-button-primary" type="button" onClick={onAdd}><AdminIcon name="plus" size={16} /> Add product</button></div>
-      <div className="admin-products-grid">{products.map((product) => <article className="admin-product-card" key={product.id}><div className="admin-product-image" style={{ cursor: 'pointer' }} onClick={() => onEdit(product)}><img src={product.image} alt={product.name} /><span className={`admin-product-status ${product.status.toLowerCase()}`}><i />{product.status}</span><button type="button" aria-label={`Delete ${product.name}`} title="Delete product" onClick={(event) => { event.stopPropagation(); onDelete(product) }}>×</button></div><div className="admin-product-body"><span className="admin-product-category">{product.category}</span><h2 style={{ cursor: 'pointer' }} onClick={() => onEdit(product)}>{product.name}</h2><div className="admin-product-meta"><span>{product.inquiries} inquiries</span><div className="admin-product-actions"><button type="button" className="is-edit" onClick={() => onEdit(product)}>Edit</button><button type="button" onClick={() => onToggle(product)}>{product.status === 'Published' ? 'Unpublish' : 'Publish'}</button></div></div></div></article>)}</div>
+      <div className="admin-page-heading">
+        <div>
+          <span className="admin-overline">YOUR COLLECTIONS</span>
+          <h1>Products &amp; Categories</h1>
+          <p>Manage products, main categories (with specs &amp; density), and subcategories.</p>
+        </div>
+        {activeTab === 'products' && (
+          <button className="admin-button admin-button-primary" type="button" onClick={onAdd}>
+            <AdminIcon name="plus" size={16} /> Add product
+          </button>
+        )}
+        {activeTab === 'categories' && (
+          <button className="admin-button admin-button-primary" type="button" onClick={() => setCategoryModal({ mode: 'add' })}>
+            <AdminIcon name="plus" size={16} /> Add main category
+          </button>
+        )}
+        {activeTab === 'subcategories' && (
+          <button className="admin-button admin-button-primary" type="button" onClick={() => setSubcategoryModal({ mode: 'add' })}>
+            <AdminIcon name="plus" size={16} /> Add subcategory
+          </button>
+        )}
+      </div>
+
+      <div className="admin-tabs" role="tablist" style={{ marginBottom: '20px' }}>
+        <button type="button" role="tab" aria-selected={activeTab === 'products'} className={activeTab === 'products' ? 'active' : ''} onClick={() => setActiveTab('products')}>
+          Products ({products.length})
+        </button>
+        <button type="button" role="tab" aria-selected={activeTab === 'categories'} className={activeTab === 'categories' ? 'active' : ''} onClick={() => setActiveTab('categories')}>
+          Main Categories ({mainCategories.length})
+        </button>
+        <button type="button" role="tab" aria-selected={activeTab === 'subcategories'} className={activeTab === 'subcategories' ? 'active' : ''} onClick={() => setActiveTab('subcategories')}>
+          Subcategories ({subcategories.length})
+        </button>
+      </div>
+
+      {activeTab === 'products' && (
+        <div className="admin-products-grid">
+          {products.map((product) => (
+            <article className="admin-product-card" key={product.id}>
+              <div className="admin-product-image" style={{ cursor: 'pointer' }} onClick={() => onEdit(product)}>
+                <img src={product.image} alt={product.name} />
+                <span className={`admin-product-status ${product.status.toLowerCase()}`}><i />{product.status}</span>
+                <button type="button" aria-label={`Delete ${product.name}`} title="Delete product" onClick={(event) => { event.stopPropagation(); onDelete(product) }}>×</button>
+              </div>
+              <div className="admin-product-body">
+                <span className="admin-product-category">
+                  {product.mainCategoryName || product.category}
+                  {product.subcategoryName ? ` · ${product.subcategoryName}` : ''}
+                </span>
+                <h2 style={{ cursor: 'pointer' }} onClick={() => onEdit(product)}>{product.name}</h2>
+                <div className="admin-product-meta">
+                  <span>{product.inquiries} inquiries</span>
+                  <div className="admin-product-actions">
+                    <button type="button" className="is-edit" onClick={() => onEdit(product)}>Edit</button>
+                    <button type="button" onClick={() => onToggle(product)}>{product.status === 'Published' ? 'Unpublish' : 'Publish'}</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {activeTab === 'categories' && (
+        <div className="admin-products-grid">
+          {mainCategories.map((cat) => (
+            <article className="admin-product-card" key={cat.id}>
+              <div className="admin-product-image" style={{ cursor: 'pointer' }} onClick={() => setCategoryModal({ mode: 'edit', item: cat })}>
+                <img src={cat.image || '/images/stone-details-collage.jpg'} alt={cat.name} />
+                <span className="admin-product-status published"><i />{cat.kind === 'stone' ? 'Stone' : 'Carving'}</span>
+                <button type="button" aria-label={`Delete ${cat.name}`} title="Delete category" onClick={(event) => { event.stopPropagation(); onDeleteCategory(cat) }}>×</button>
+              </div>
+              <div className="admin-product-body">
+                <span className="admin-product-category">
+                  {cat.kind === 'stone' ? `${cat.specs?.length || 0} specifications` : 'Subcategory gallery'}
+                </span>
+                <h2 style={{ cursor: 'pointer' }} onClick={() => setCategoryModal({ mode: 'edit', item: cat })}>{cat.name}</h2>
+                <div className="admin-product-meta">
+                  <span>Order #{cat.sortOrder ?? 0}</span>
+                  <div className="admin-product-actions">
+                    <button type="button" className="is-edit" onClick={() => setCategoryModal({ mode: 'edit', item: cat })}>Edit</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {activeTab === 'subcategories' && (
+        <div className="admin-products-grid">
+          {subcategories.map((sub) => (
+            <article className="admin-product-card" key={sub.id}>
+              <div className="admin-product-image" style={{ cursor: 'pointer' }} onClick={() => setSubcategoryModal({ mode: 'edit', item: sub })}>
+                <img src={sub.image || '/images/stone-details-collage.jpg'} alt={sub.name} />
+                <span className="admin-product-status published"><i />{sub.scope === 'stone' ? 'Common Stone' : 'Carving'}</span>
+                <button type="button" aria-label={`Delete ${sub.name}`} title="Delete subcategory" onClick={(event) => { event.stopPropagation(); onDeleteSubcategory(sub) }}>×</button>
+              </div>
+              <div className="admin-product-body">
+                <span className="admin-product-category">
+                  {sub.scope === 'stone' ? 'Shared across stone categories' : 'Carving Work subcategory'}
+                </span>
+                <h2 style={{ cursor: 'pointer' }} onClick={() => setSubcategoryModal({ mode: 'edit', item: sub })}>{sub.name}</h2>
+                <div className="admin-product-meta">
+                  <span>{sub.intro ? 'Has intro' : 'No intro'}</span>
+                  <div className="admin-product-actions">
+                    <button type="button" className="is-edit" onClick={() => setSubcategoryModal({ mode: 'edit', item: sub })}>Edit</button>
+                  </div>
+                </div>
+              </div>
+            </article>
+          ))}
+        </div>
+      )}
+
+      {categoryModal && (
+        <CategoryEditorModal
+          key={categoryModal.item?.id ?? 'new-cat'}
+          category={categoryModal.item}
+          onClose={() => !savingMeta && setCategoryModal(null)}
+          onSave={handleSaveCategory}
+          saving={savingMeta}
+        />
+      )}
+
+      {subcategoryModal && (
+        <SubcategoryEditorModal
+          key={subcategoryModal.item?.id ?? 'new-sub'}
+          subcategory={subcategoryModal.item}
+          mainCategories={mainCategories}
+          onClose={() => !savingMeta && setSubcategoryModal(null)}
+          onSave={handleSaveSubcategory}
+          saving={savingMeta}
+        />
+      )}
     </>
   )
 }

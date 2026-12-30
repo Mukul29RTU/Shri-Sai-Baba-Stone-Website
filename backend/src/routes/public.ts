@@ -3,14 +3,16 @@ import {
   DEFAULT_CONTACT_SETTINGS,
   DEFAULT_CONTENT_SETTINGS,
   DEFAULT_JOURNEY_STATS,
+  formatMainCategory,
   formatProduct,
+  formatSubcategory,
   formatTeamMember,
   generateInquiryCode,
   getSetting,
   todayIsoDate,
 } from '../lib/db.js'
 import { createInquirySchema } from '../lib/validation.js'
-import type { AppEnv, ProductRow, TeamMemberRow } from '../types.js'
+import type { AppEnv, MainCategoryRow, ProductRow, SubcategoryRow, TeamMemberRow } from '../types.js'
 
 export const publicRoutes = new Hono<AppEnv>()
 
@@ -29,28 +31,53 @@ publicRoutes.get('/site', async (c) => {
   })
 })
 
+// Full public catalog: main categories, subcategories, and published products
+publicRoutes.get('/catalog', async (c) => {
+  const [catsRes, subsRes, prodsRes] = await Promise.all([
+    c.env.DB.prepare('SELECT * FROM main_categories ORDER BY sort_order ASC, id ASC').all<MainCategoryRow>(),
+    c.env.DB.prepare('SELECT * FROM subcategories ORDER BY sort_order ASC, id ASC').all<SubcategoryRow>(),
+    c.env.DB.prepare(
+      `SELECT p.*, mc.name AS main_category_name, sc.name AS subcategory_name
+       FROM products p
+       LEFT JOIN main_categories mc ON p.main_category_id = mc.id
+       LEFT JOIN subcategories sc ON p.subcategory_id = sc.id
+       WHERE p.status = 'Published'
+       ORDER BY p.sort_order ASC, p.id ASC`,
+    ).all<ProductRow>(),
+  ])
+
+  return c.json({
+    mainCategories: (catsRes.results ?? []).map(formatMainCategory),
+    subcategories: (subsRes.results ?? []).map(formatSubcategory),
+    products: (prodsRes.results ?? []).map(formatProduct),
+  })
+})
+
 // Published products for the public catalogue
 publicRoutes.get('/products', async (c) => {
   const typeFilter = c.req.query('type')?.trim()
   const categoryFilter = c.req.query('category')?.trim()
 
-  const conditions = [`status = 'Published'`]
+  const conditions = [`p.status = 'Published'`]
   const params: string[] = []
 
   if (typeFilter && typeFilter !== 'All collections') {
     params.push(typeFilter)
-    conditions.push(`collection_type = ?${params.length}`)
+    conditions.push(`p.collection_type = ?${params.length}`)
   }
 
   if (categoryFilter) {
     params.push(categoryFilter)
-    conditions.push(`category = ?${params.length}`)
+    conditions.push(`p.category = ?${params.length}`)
   }
 
   const query = `
-    SELECT * FROM products
+    SELECT p.*, mc.name AS main_category_name, sc.name AS subcategory_name
+    FROM products p
+    LEFT JOIN main_categories mc ON p.main_category_id = mc.id
+    LEFT JOIN subcategories sc ON p.subcategory_id = sc.id
     WHERE ${conditions.join(' AND ')}
-    ORDER BY sort_order ASC, id ASC
+    ORDER BY p.sort_order ASC, p.id ASC
   `
 
   const result = await c.env.DB.prepare(query).bind(...params).all<ProductRow>()

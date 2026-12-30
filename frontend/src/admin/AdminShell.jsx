@@ -4,7 +4,7 @@ import ProductEditorModal from './ProductEditorModal.jsx'
 
 export default function AdminShell({
   user, page, menuOpen, setMenuOpen, siteSettings, navigate, logout,
-  toast, setToast, pageTitle, children, productModal, editingProduct, allProducts = [], closeProductModal,
+  toast, setToast, pageTitle, children, productModal, editingProduct, mainCategories = [], subcategories = [], closeProductModal,
   saveProduct, savingProduct, newInquiriesCount = 0, offlineNotice = '',
 }) {
   return (
@@ -45,7 +45,8 @@ export default function AdminShell({
         <ProductEditorModal
           key={editingProduct?.id ?? 'new'}
           product={editingProduct}
-          allProducts={allProducts}
+          mainCategories={mainCategories}
+          subcategories={subcategories}
           onClose={closeProductModal}
           onSave={saveProduct}
           saving={savingProduct}

@@ -64,12 +64,49 @@ export interface ProductDetailsBundle {
   items: ProductGalleryItem[]
 }
 
+export interface SpecItem {
+  label: string
+  value: string
+}
+
+export interface MainCategoryRow {
+  id: number
+  slug: string
+  name: string
+  kind: 'stone' | 'carving'
+  intro: string
+  image_url: string
+  image_public_id: string | null
+  specs_json: string
+  sort_order: number
+  created_at: string
+  updated_at: string
+}
+
+export interface SubcategoryRow {
+  id: number
+  slug: string
+  name: string
+  scope: 'stone' | 'carving'
+  main_category_id: number | null
+  intro: string
+  image_url: string
+  image_public_id: string | null
+  sort_order: number
+  created_at: string
+  updated_at: string
+}
+
 export interface ProductRow {
   id: number
   slug: string
   name: string
   category: string
   collection_type: string
+  main_category_id: number | null
+  subcategory_id: number | null
+  main_category_name?: string | null
+  subcategory_name?: string | null
   enquiry_category: string
   tag: string
   detail: string

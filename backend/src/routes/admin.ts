@@ -7,7 +7,9 @@ import {
   DEFAULT_JOURNEY_STATS,
   DEFAULT_NOTIFICATION_SETTINGS,
   formatInquiry,
+  formatMainCategory,
   formatProduct,
+  formatSubcategory,
   formatTeamMember,
   getSetting,
   serializeProductDetails,
@@ -15,17 +17,21 @@ import {
   slugify,
 } from '../lib/db.js'
 import {
+  createMainCategorySchema,
   createProductSchema,
+  createSubcategorySchema,
   mediaDeleteSchema,
   mediaSignSchema,
   teamMemberSchema,
   updateInquirySchema,
+  updateMainCategorySchema,
   updateProductSchema,
   updateSettingsSchema,
+  updateSubcategorySchema,
   updateTeamMemberSchema,
 } from '../lib/validation.js'
 import { requireAdmin } from '../middleware/auth.js'
-import type { AppEnv, InquiryRow, ProductRow, TeamMemberRow } from '../types.js'
+import type { AppEnv, InquiryRow, MainCategoryRow, ProductRow, SubcategoryRow, TeamMemberRow } from '../types.js'
 
 export const adminRoutes = new Hono<AppEnv>()
 
@@ -166,7 +172,11 @@ adminRoutes.delete('/inquiries/:id', async (c) => {
 // Products management
 adminRoutes.get('/products', async (c) => {
   const result = await c.env.DB.prepare(
-    'SELECT * FROM products ORDER BY sort_order ASC, id DESC',
+    `SELECT p.*, mc.name AS main_category_name, sc.name AS subcategory_name
+     FROM products p
+     LEFT JOIN main_categories mc ON p.main_category_id = mc.id
+     LEFT JOIN subcategories sc ON p.subcategory_id = sc.id
+     ORDER BY p.sort_order ASC, p.id DESC`,
   ).all<ProductRow>()
 
   return c.json({ products: (result.results ?? []).map(formatProduct) })
@@ -199,10 +209,11 @@ adminRoutes.post('/products', async (c) => {
 
   const created = await c.env.DB.prepare(
     `INSERT INTO products (
-      slug, name, category, collection_type, enquiry_category, tag, detail,
+      slug, name, category, collection_type, main_category_id, subcategory_id,
+      enquiry_category, tag, detail,
       image_url, image_public_id, image_alt, colour, availability, edges,
       tile_size, thickness, slab_size, finishes_json, gallery_json, status, sort_order
-    ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20)
+    ) VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8, ?9, ?10, ?11, ?12, ?13, ?14, ?15, ?16, ?17, ?18, ?19, ?20, ?21, ?22)
     RETURNING *`,
   )
     .bind(
@@ -210,6 +221,8 @@ adminRoutes.post('/products', async (c) => {
       input.name,
       input.category,
       input.type,
+      input.mainCategoryId ?? null,
+      input.subcategoryId ?? null,
       input.enquiryCategory || input.name,
       input.tag,
       detail,
@@ -229,7 +242,19 @@ adminRoutes.post('/products', async (c) => {
     )
     .first<ProductRow>()
 
-  return c.json({ product: created ? formatProduct(created) : null }, 201)
+  const enriched = created
+    ? await c.env.DB.prepare(
+        `SELECT p.*, mc.name AS main_category_name, sc.name AS subcategory_name
+         FROM products p
+         LEFT JOIN main_categories mc ON p.main_category_id = mc.id
+         LEFT JOIN subcategories sc ON p.subcategory_id = sc.id
+         WHERE p.id = ?1`,
+      )
+        .bind(created.id)
+        .first<ProductRow>()
+    : null
+
+  return c.json({ product: enriched ? formatProduct(enriched) : null }, 201)
 })
 
 adminRoutes.patch('/products/:id', async (c) => {
@@ -281,30 +306,34 @@ adminRoutes.patch('/products/:id', async (c) => {
       name = ?1,
       category = ?2,
       collection_type = ?3,
-      enquiry_category = ?4,
-      tag = ?5,
-      detail = ?6,
-      image_url = ?7,
-      image_public_id = ?8,
-      image_alt = ?9,
-      colour = ?10,
-      availability = ?11,
-      edges = ?12,
-      tile_size = ?13,
-      thickness = ?14,
-      slab_size = ?15,
-      finishes_json = ?16,
-      gallery_json = ?17,
-      status = ?18,
-      sort_order = ?19,
+      main_category_id = ?4,
+      subcategory_id = ?5,
+      enquiry_category = ?6,
+      tag = ?7,
+      detail = ?8,
+      image_url = ?9,
+      image_public_id = ?10,
+      image_alt = ?11,
+      colour = ?12,
+      availability = ?13,
+      edges = ?14,
+      tile_size = ?15,
+      thickness = ?16,
+      slab_size = ?17,
+      finishes_json = ?18,
+      gallery_json = ?19,
+      status = ?20,
+      sort_order = ?21,
       updated_at = datetime('now')
-     WHERE id = ?20
+     WHERE id = ?22
      RETURNING *`,
   )
     .bind(
       input.name ?? existing.name,
       input.category ?? existing.category,
       input.type ?? existing.collection_type,
+      input.mainCategoryId !== undefined ? input.mainCategoryId : existing.main_category_id,
+      input.subcategoryId !== undefined ? input.subcategoryId : existing.subcategory_id,
       input.enquiryCategory ?? existing.enquiry_category,
       input.tag ?? existing.tag,
       input.detail ?? input.description ?? existing.detail,
@@ -340,7 +369,19 @@ adminRoutes.patch('/products/:id', async (c) => {
     }
   }
 
-  return c.json({ product: updated ? formatProduct(updated) : null })
+  const enriched = updated
+    ? await c.env.DB.prepare(
+        `SELECT p.*, mc.name AS main_category_name, sc.name AS subcategory_name
+         FROM products p
+         LEFT JOIN main_categories mc ON p.main_category_id = mc.id
+         LEFT JOIN subcategories sc ON p.subcategory_id = sc.id
+         WHERE p.id = ?1`,
+      )
+        .bind(updated.id)
+        .first<ProductRow>()
+    : null
+
+  return c.json({ product: enriched ? formatProduct(enriched) : null })
 })
 
 adminRoutes.delete('/products/:id', async (c) => {
@@ -542,6 +583,261 @@ adminRoutes.delete('/team/:id', async (c) => {
       await destroyCloudinaryAsset(c.env, existing.image_public_id, 'image')
     } catch (error) {
       console.warn('Could not destroy team member image:', error)
+    }
+  }
+
+  return c.json({ ok: true })
+})
+
+// Main Categories CRUD
+adminRoutes.get('/categories', async (c) => {
+  const result = await c.env.DB.prepare(
+    'SELECT * FROM main_categories ORDER BY sort_order ASC, id ASC',
+  ).all<MainCategoryRow>()
+  return c.json({ categories: (result.results ?? []).map(formatMainCategory) })
+})
+
+adminRoutes.post('/categories', async (c) => {
+  const rawBody = await c.req.json().catch(() => null)
+  const parsed = createMainCategorySchema.safeParse(rawBody)
+  if (!parsed.success) {
+    return c.json({ error: 'Invalid category data', details: parsed.error.flatten().fieldErrors }, 400)
+  }
+
+  const input = parsed.data
+  const baseSlug = slugify(input.slug || input.name)
+  const existingSlug = await c.env.DB.prepare('SELECT id FROM main_categories WHERE slug = ?1')
+    .bind(baseSlug)
+    .first<{ id: number }>()
+  const slug = existingSlug ? `${baseSlug}-${Date.now().toString(36)}` : baseSlug
+
+  const created = await c.env.DB.prepare(
+    `INSERT INTO main_categories (slug, name, kind, intro, image_url, image_public_id, specs_json, sort_order)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+     RETURNING *`,
+  )
+    .bind(
+      slug,
+      input.name,
+      input.kind,
+      input.intro,
+      input.image || '/images/stone-details-collage.jpg',
+      input.imagePublicId,
+      JSON.stringify(input.specs ?? []),
+      input.sortOrder,
+    )
+    .first<MainCategoryRow>()
+
+  return c.json({ category: created ? formatMainCategory(created) : null }, 201)
+})
+
+adminRoutes.patch('/categories/:id', async (c) => {
+  const idParam = Number(c.req.param('id'))
+  if (!Number.isInteger(idParam) || idParam <= 0) {
+    return c.json({ error: 'Invalid category id' }, 400)
+  }
+
+  const rawBody = await c.req.json().catch(() => null)
+  const parsed = updateMainCategorySchema.safeParse(rawBody)
+  if (!parsed.success) {
+    return c.json({ error: 'Invalid category update', details: parsed.error.flatten().fieldErrors }, 400)
+  }
+
+  const existing = await c.env.DB.prepare('SELECT * FROM main_categories WHERE id = ?1')
+    .bind(idParam)
+    .first<MainCategoryRow>()
+  if (!existing) {
+    return c.json({ error: 'Category not found' }, 404)
+  }
+
+  const input = parsed.data
+  const nextPublicId = input.imagePublicId !== undefined ? input.imagePublicId : existing.image_public_id
+  const updated = await c.env.DB.prepare(
+    `UPDATE main_categories SET
+      name = ?1,
+      kind = ?2,
+      intro = ?3,
+      image_url = ?4,
+      image_public_id = ?5,
+      specs_json = ?6,
+      sort_order = ?7,
+      updated_at = datetime('now')
+     WHERE id = ?8
+     RETURNING *`,
+  )
+    .bind(
+      input.name ?? existing.name,
+      input.kind ?? existing.kind,
+      input.intro ?? existing.intro,
+      input.image ?? existing.image_url,
+      nextPublicId,
+      input.specs !== undefined ? JSON.stringify(input.specs) : existing.specs_json,
+      input.sortOrder ?? existing.sort_order,
+      idParam,
+    )
+    .first<MainCategoryRow>()
+
+  if (existing.image_public_id && nextPublicId !== existing.image_public_id) {
+    try {
+      await destroyCloudinaryAsset(c.env, existing.image_public_id, 'image')
+    } catch (error) {
+      console.warn('Could not destroy old category image:', error)
+    }
+  }
+
+  return c.json({ category: updated ? formatMainCategory(updated) : null })
+})
+
+adminRoutes.delete('/categories/:id', async (c) => {
+  const idParam = Number(c.req.param('id'))
+  if (!Number.isInteger(idParam) || idParam <= 0) {
+    return c.json({ error: 'Invalid category id' }, 400)
+  }
+
+  const existing = await c.env.DB.prepare('SELECT id, image_public_id FROM main_categories WHERE id = ?1')
+    .bind(idParam)
+    .first<{ id: number; image_public_id: string | null }>()
+  if (!existing) {
+    return c.json({ error: 'Category not found' }, 404)
+  }
+
+  await c.env.DB.prepare('DELETE FROM main_categories WHERE id = ?1').bind(idParam).run()
+
+  if (existing.image_public_id) {
+    try {
+      await destroyCloudinaryAsset(c.env, existing.image_public_id, 'image')
+    } catch (error) {
+      console.warn('Could not destroy category image:', error)
+    }
+  }
+
+  return c.json({ ok: true })
+})
+
+// Subcategories CRUD
+adminRoutes.get('/subcategories', async (c) => {
+  const result = await c.env.DB.prepare(
+    'SELECT * FROM subcategories ORDER BY scope ASC, sort_order ASC, id ASC',
+  ).all<SubcategoryRow>()
+  return c.json({ subcategories: (result.results ?? []).map(formatSubcategory) })
+})
+
+adminRoutes.post('/subcategories', async (c) => {
+  const rawBody = await c.req.json().catch(() => null)
+  const parsed = createSubcategorySchema.safeParse(rawBody)
+  if (!parsed.success) {
+    return c.json({ error: 'Invalid subcategory data', details: parsed.error.flatten().fieldErrors }, 400)
+  }
+
+  const input = parsed.data
+  const baseSlug = slugify(input.slug || input.name)
+  const existingSlug = await c.env.DB.prepare('SELECT id FROM subcategories WHERE slug = ?1')
+    .bind(baseSlug)
+    .first<{ id: number }>()
+  const slug = existingSlug ? `${baseSlug}-${Date.now().toString(36)}` : baseSlug
+
+  const created = await c.env.DB.prepare(
+    `INSERT INTO subcategories (slug, name, scope, main_category_id, intro, image_url, image_public_id, sort_order)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7, ?8)
+     RETURNING *`,
+  )
+    .bind(
+      slug,
+      input.name,
+      input.scope,
+      input.scope === 'stone' ? null : (input.mainCategoryId ?? null),
+      input.intro,
+      input.image || '/images/stone-details-collage.jpg',
+      input.imagePublicId,
+      input.sortOrder,
+    )
+    .first<SubcategoryRow>()
+
+  return c.json({ subcategory: created ? formatSubcategory(created) : null }, 201)
+})
+
+adminRoutes.patch('/subcategories/:id', async (c) => {
+  const idParam = Number(c.req.param('id'))
+  if (!Number.isInteger(idParam) || idParam <= 0) {
+    return c.json({ error: 'Invalid subcategory id' }, 400)
+  }
+
+  const rawBody = await c.req.json().catch(() => null)
+  const parsed = updateSubcategorySchema.safeParse(rawBody)
+  if (!parsed.success) {
+    return c.json({ error: 'Invalid subcategory update', details: parsed.error.flatten().fieldErrors }, 400)
+  }
+
+  const existing = await c.env.DB.prepare('SELECT * FROM subcategories WHERE id = ?1')
+    .bind(idParam)
+    .first<SubcategoryRow>()
+  if (!existing) {
+    return c.json({ error: 'Subcategory not found' }, 404)
+  }
+
+  const input = parsed.data
+  const nextScope = input.scope ?? existing.scope
+  const nextMainCategoryId = nextScope === 'stone'
+    ? null
+    : (input.mainCategoryId !== undefined ? input.mainCategoryId : existing.main_category_id)
+  const nextPublicId = input.imagePublicId !== undefined ? input.imagePublicId : existing.image_public_id
+
+  const updated = await c.env.DB.prepare(
+    `UPDATE subcategories SET
+      name = ?1,
+      scope = ?2,
+      main_category_id = ?3,
+      intro = ?4,
+      image_url = ?5,
+      image_public_id = ?6,
+      sort_order = ?7,
+      updated_at = datetime('now')
+     WHERE id = ?8
+     RETURNING *`,
+  )
+    .bind(
+      input.name ?? existing.name,
+      nextScope,
+      nextMainCategoryId,
+      input.intro ?? existing.intro,
+      input.image ?? existing.image_url,
+      nextPublicId,
+      input.sortOrder ?? existing.sort_order,
+      idParam,
+    )
+    .first<SubcategoryRow>()
+
+  if (existing.image_public_id && nextPublicId !== existing.image_public_id) {
+    try {
+      await destroyCloudinaryAsset(c.env, existing.image_public_id, 'image')
+    } catch (error) {
+      console.warn('Could not destroy old subcategory image:', error)
+    }
+  }
+
+  return c.json({ subcategory: updated ? formatSubcategory(updated) : null })
+})
+
+adminRoutes.delete('/subcategories/:id', async (c) => {
+  const idParam = Number(c.req.param('id'))
+  if (!Number.isInteger(idParam) || idParam <= 0) {
+    return c.json({ error: 'Invalid subcategory id' }, 400)
+  }
+
+  const existing = await c.env.DB.prepare('SELECT id, image_public_id FROM subcategories WHERE id = ?1')
+    .bind(idParam)
+    .first<{ id: number; image_public_id: string | null }>()
+  if (!existing) {
+    return c.json({ error: 'Subcategory not found' }, 404)
+  }
+
+  await c.env.DB.prepare('DELETE FROM subcategories WHERE id = ?1').bind(idParam).run()
+
+  if (existing.image_public_id) {
+    try {
+      await destroyCloudinaryAsset(c.env, existing.image_public_id, 'image')
+    } catch (error) {
+      console.warn('Could not destroy subcategory image:', error)
     }
   }
 

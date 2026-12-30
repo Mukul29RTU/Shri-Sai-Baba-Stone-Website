@@ -71,6 +71,10 @@ export function getPublicSite() {
   return apiRequest('/site')
 }
 
+export function getPublicCatalog() {
+  return apiRequest('/catalog')
+}
+
 export function getPublicProducts(params = {}) {
   const query = new URLSearchParams()
   if (params.type) query.set('type', params.type)
@@ -151,6 +155,38 @@ export function updateAdminProduct(id, payload) {
 
 export function deleteAdminProduct(id) {
   return apiRequest(`/admin/products/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+export function getAdminCategories() {
+  return apiRequest('/admin/categories')
+}
+
+export function createAdminCategory(payload) {
+  return apiRequest('/admin/categories', { method: 'POST', body: payload })
+}
+
+export function updateAdminCategory(id, payload) {
+  return apiRequest(`/admin/categories/${encodeURIComponent(id)}`, { method: 'PATCH', body: payload })
+}
+
+export function deleteAdminCategory(id) {
+  return apiRequest(`/admin/categories/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+export function getAdminSubcategories() {
+  return apiRequest('/admin/subcategories')
+}
+
+export function createAdminSubcategory(payload) {
+  return apiRequest('/admin/subcategories', { method: 'POST', body: payload })
+}
+
+export function updateAdminSubcategory(id, payload) {
+  return apiRequest(`/admin/subcategories/${encodeURIComponent(id)}`, { method: 'PATCH', body: payload })
+}
+
+export function deleteAdminSubcategory(id) {
+  return apiRequest(`/admin/subcategories/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
 
 export function getAdminSettings() {

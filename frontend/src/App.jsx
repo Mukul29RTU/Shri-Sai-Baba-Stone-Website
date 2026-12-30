@@ -5,9 +5,9 @@ import { CataloguePage } from './components/CataloguePage.jsx'
 import { EnquiryForm } from './components/Enquiry.jsx'
 import { HomePage } from './components/HomePage.jsx'
 import { Announcement, SiteFooter, SiteHeader } from './components/SiteChrome.jsx'
-import { cncStoneDesigns, collections as fallbackCollections } from './data/siteData.js'
+import { defaultMainCategories, defaultSubcategories } from './data/siteData.js'
 import { AboutPage, ContactPage, InfrastructurePage, TeamPage } from './pages/PublicPages.jsx'
-import { getPublicProducts, getPublicSite, optimizeCloudinaryUrl, recordVisit, submitInquiry } from './services/api.js'
+import { getPublicCatalog, getPublicSite, optimizeCloudinaryUrl, recordVisit, submitInquiry } from './services/api.js'
 import { readSiteSettings, SITE_SETTINGS_STORAGE_KEY } from './siteSettings.js'
 
 const DEFAULT_HERO_CONTENT = {
@@ -36,9 +36,11 @@ function WebsiteApp() {
   const [siteSettings, setSiteSettings] = useState(readSiteSettings)
   const [heroContent, setHeroContent] = useState(DEFAULT_HERO_CONTENT)
   const [journeyStats, setJourneyStats] = useState(DEFAULT_JOURNEY_STATS)
-  const [collections, setCollections] = useState(fallbackCollections)
+  const [mainCategories, setMainCategories] = useState(defaultMainCategories)
+  const [subcategories, setSubcategories] = useState(defaultSubcategories)
+  const [products, setProducts] = useState([])
   const [page, setPage] = useState(() => getPageFromPath(window.location.pathname))
-  const [activeFilter, setActiveFilter] = useState('All collections')
+  const [activeFilter, setActiveFilter] = useState('All')
   const [menuOpen, setMenuOpen] = useState(false)
   const [productMenuDismissed, setProductMenuDismissed] = useState(false)
   const [enquiryOpen, setEnquiryOpen] = useState(false)
@@ -46,10 +48,9 @@ function WebsiteApp() {
   const [enquirySubmitting, setEnquirySubmitting] = useState(false)
   const [selectedInterest, setSelectedInterest] = useState('Not sure yet')
   const [selectedProductName, setSelectedProductName] = useState('')
-  const [selectedCollection, setSelectedCollection] = useState(null)
+  const [selectedCategory, setSelectedCategory] = useState(null)
   const [zoomImage, setZoomImage] = useState(null)
-  const [activeFinish, setActiveFinish] = useState('Natural')
-  const [activeCncDesign, setActiveCncDesign] = useState(cncStoneDesigns[0].name)
+  const [activeSubcategoryName, setActiveSubcategoryName] = useState('')
 
   useEffect(() => {
     let active = true
@@ -86,15 +87,28 @@ function WebsiteApp() {
       }
 
       try {
-        const data = await getPublicProducts()
-        if (active && Array.isArray(data?.products) && data.products.length > 0) {
-          setCollections(data.products.map((item) => ({
+        const catalog = await getPublicCatalog()
+        if (!active || !catalog) return
+        if (Array.isArray(catalog.mainCategories) && catalog.mainCategories.length > 0) {
+          setMainCategories(catalog.mainCategories.map((cat) => ({
+            ...cat,
+            image: optimizeCloudinaryUrl(cat.image, 1200),
+          })))
+        }
+        if (Array.isArray(catalog.subcategories) && catalog.subcategories.length > 0) {
+          setSubcategories(catalog.subcategories.map((sub) => ({
+            ...sub,
+            image: optimizeCloudinaryUrl(sub.image, 900),
+          })))
+        }
+        if (Array.isArray(catalog.products)) {
+          setProducts(catalog.products.map((item) => ({
             ...item,
             image: optimizeCloudinaryUrl(item.image, 1200),
           })))
         }
       } catch {
-        // Keep fallback collections when API is unavailable
+        // Keep fallback catalog when API is unavailable
       }
     }
 
@@ -121,7 +135,7 @@ function WebsiteApp() {
   useEffect(() => {
     const handlePopState = () => {
       setPage(getPageFromPath(window.location.pathname))
-      setSelectedCollection(null)
+      setSelectedCategory(null)
       setMenuOpen(false)
     }
     window.addEventListener('popstate', handlePopState)
@@ -175,24 +189,24 @@ function WebsiteApp() {
   }
 
   function selectCollectionForEnquiry(item) {
-    setSelectedInterest(item.enquiryCategory)
+    setSelectedInterest(item.enquiryCategory || item.name)
     setSelectedProductName(item.name)
     setFormMessage('')
     setEnquiryOpen(true)
   }
 
-  function openCollection(item) {
-    setSelectedCollection(item)
-    setActiveFinish('Natural')
+  function openCategory(category, subcategoryName = '') {
+    setSelectedCategory(category)
+    setActiveSubcategoryName(subcategoryName)
     window.scrollTo({ top: 0, behavior: 'smooth' })
   }
 
-  function openProductFromNavigation(event, item) {
+  function openCategoryFromNavigation(event, category) {
     event.preventDefault()
     window.history.pushState({}, '', '/#collections')
     setPage('home')
-    setSelectedCollection(item)
-    setActiveFinish('Natural')
+    setSelectedCategory(category)
+    setActiveSubcategoryName('')
     setProductMenuDismissed(true)
     closeMenu()
     window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -208,8 +222,8 @@ function WebsiteApp() {
     window.history.pushState({}, '', `${path}${hash ? `#${hash}` : ''}`)
     setPage(nextPage)
     setProductMenuDismissed(true)
-    setSelectedCollection(null)
-    if (nextPage === 'home') setActiveFilter('All collections')
+    setSelectedCategory(null)
+    if (nextPage === 'home') setActiveFilter('All')
     closeMenu()
     if (hash) window.requestAnimationFrame(() => document.getElementById(hash)?.scrollIntoView({ behavior: 'smooth' }))
     else window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -218,16 +232,16 @@ function WebsiteApp() {
   return (
     <>
       <Announcement siteSettings={siteSettings} />
-      <SiteHeader collections={collections} menuOpen={menuOpen} setMenuOpen={setMenuOpen} productMenuDismissed={productMenuDismissed} setProductMenuDismissed={setProductMenuDismissed} navigatePage={navigatePage} openProductFromNavigation={openProductFromNavigation} closeMenu={closeMenu} openEnquiry={() => setEnquiryOpen(true)} />
+      <SiteHeader mainCategories={mainCategories} menuOpen={menuOpen} setMenuOpen={setMenuOpen} productMenuDismissed={productMenuDismissed} setProductMenuDismissed={setProductMenuDismissed} navigatePage={navigatePage} openCategoryFromNavigation={openCategoryFromNavigation} closeMenu={closeMenu} openEnquiry={() => setEnquiryOpen(true)} />
       <main>
         {page === 'about' ? <AboutPage />
           : page === 'team' ? <TeamPage />
           : page === 'contact' ? <ContactPage onSubmit={handleEnquirySubmit} selectedInterest={selectedInterest} onInterestChange={setSelectedInterest} selectedProductName={selectedProductName} onProductNameChange={setSelectedProductName} formMessage={formMessage} submitting={enquirySubmitting} siteSettings={siteSettings} />
           : page === 'infrastructure' ? <InfrastructurePage />
-          : selectedCollection ? <CataloguePage selectedCollection={selectedCollection} activeFinish={activeFinish} setActiveFinish={setActiveFinish} activeCncDesign={activeCncDesign} setActiveCncDesign={setActiveCncDesign} setZoomImage={setZoomImage} onBack={() => { setSelectedCollection(null); setZoomImage(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }} onEnquiry={selectCollectionForEnquiry} />
-          : <HomePage collections={collections} heroContent={heroContent} journeyStats={journeyStats} activeFilter={activeFilter} setActiveFilter={setActiveFilter} openCollection={openCollection} navigatePage={navigatePage} />}
+          : selectedCategory ? <CataloguePage selectedCategory={selectedCategory} subcategories={subcategories} products={products} activeSubcategoryName={activeSubcategoryName} setActiveSubcategoryName={setActiveSubcategoryName} setZoomImage={setZoomImage} onBack={() => { setSelectedCategory(null); setZoomImage(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }} onEnquiry={selectCollectionForEnquiry} />
+          : <HomePage mainCategories={mainCategories} subcategories={subcategories} products={products} heroContent={heroContent} journeyStats={journeyStats} activeFilter={activeFilter} setActiveFilter={setActiveFilter} openCategory={openCategory} navigatePage={navigatePage} />}
       </main>
-      <SiteFooter siteSettings={siteSettings} collections={collections} navigatePage={navigatePage} openEnquiry={() => setEnquiryOpen(true)} />
+      <SiteFooter siteSettings={siteSettings} mainCategories={mainCategories} navigatePage={navigatePage} openCategoryFromNavigation={openCategoryFromNavigation} openEnquiry={() => setEnquiryOpen(true)} />
 
       {zoomImage && <div className="image-zoom-backdrop" role="presentation" onClick={() => setZoomImage(null)}><button type="button" aria-label="Close enlarged image" onClick={() => setZoomImage(null)}>×</button><img src={zoomImage} alt="Enlarged placeholder product photograph" /></div>}
       {enquiryOpen && (
