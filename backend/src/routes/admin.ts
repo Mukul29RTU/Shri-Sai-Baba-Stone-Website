@@ -4,11 +4,15 @@ import {
   collectProductPublicIds,
   DEFAULT_CONTACT_SETTINGS,
   DEFAULT_CONTENT_SETTINGS,
+  DEFAULT_INFRASTRUCTURE_UNITS,
   DEFAULT_JOURNEY_STATS,
   DEFAULT_NOTIFICATION_SETTINGS,
+  DEFAULT_SPACE_APPLICATIONS,
+  formatBlog,
   formatInquiry,
   formatMainCategory,
   formatProduct,
+  formatProject,
   formatSubcategory,
   formatTeamMember,
   getSetting,
@@ -17,21 +21,25 @@ import {
   slugify,
 } from '../lib/db.js'
 import {
+  blogSchema,
   createMainCategorySchema,
   createProductSchema,
   createSubcategorySchema,
   mediaDeleteSchema,
   mediaSignSchema,
+  projectSchema,
   teamMemberSchema,
+  updateBlogSchema,
   updateInquirySchema,
   updateMainCategorySchema,
   updateProductSchema,
+  updateProjectSchema,
   updateSettingsSchema,
   updateSubcategorySchema,
   updateTeamMemberSchema,
 } from '../lib/validation.js'
 import { requireAdmin } from '../middleware/auth.js'
-import type { AppEnv, InquiryRow, MainCategoryRow, ProductRow, SubcategoryRow, TeamMemberRow } from '../types.js'
+import type { AppEnv, BlogRow, InquiryRow, MainCategoryRow, ProductRow, ProjectRow, SubcategoryRow, TeamMemberRow } from '../types.js'
 
 export const adminRoutes = new Hono<AppEnv>()
 
@@ -413,14 +421,16 @@ adminRoutes.delete('/products/:id', async (c) => {
 
 // Website settings & content
 adminRoutes.get('/settings', async (c) => {
-  const [contact, content, journey, notifications] = await Promise.all([
+  const [contact, content, journey, spaceApplications, infrastructureUnits, notifications] = await Promise.all([
     getSetting(c.env.DB, 'contact', DEFAULT_CONTACT_SETTINGS),
     getSetting(c.env.DB, 'content', DEFAULT_CONTENT_SETTINGS),
     getSetting(c.env.DB, 'journey', DEFAULT_JOURNEY_STATS),
+    getSetting(c.env.DB, 'spaceApplications', DEFAULT_SPACE_APPLICATIONS),
+    getSetting(c.env.DB, 'infrastructureUnits', DEFAULT_INFRASTRUCTURE_UNITS),
     getSetting(c.env.DB, 'notifications', DEFAULT_NOTIFICATION_SETTINGS),
   ])
 
-  return c.json({ contact, content, journey, notifications })
+  return c.json({ contact, content, journey, spaceApplications, infrastructureUnits, notifications })
 })
 
 adminRoutes.put('/settings', async (c) => {
@@ -435,18 +445,22 @@ adminRoutes.put('/settings', async (c) => {
   if (parsed.data.contact) writes.push(setSetting(c.env.DB, 'contact', parsed.data.contact))
   if (parsed.data.content) writes.push(setSetting(c.env.DB, 'content', parsed.data.content))
   if (parsed.data.journey) writes.push(setSetting(c.env.DB, 'journey', parsed.data.journey))
+  if (parsed.data.spaceApplications) writes.push(setSetting(c.env.DB, 'spaceApplications', parsed.data.spaceApplications))
+  if (parsed.data.infrastructureUnits) writes.push(setSetting(c.env.DB, 'infrastructureUnits', parsed.data.infrastructureUnits))
   if (parsed.data.notifications) writes.push(setSetting(c.env.DB, 'notifications', parsed.data.notifications))
 
   await Promise.all(writes)
 
-  const [contact, content, journey, notifications] = await Promise.all([
+  const [contact, content, journey, spaceApplications, infrastructureUnits, notifications] = await Promise.all([
     getSetting(c.env.DB, 'contact', DEFAULT_CONTACT_SETTINGS),
     getSetting(c.env.DB, 'content', DEFAULT_CONTENT_SETTINGS),
     getSetting(c.env.DB, 'journey', DEFAULT_JOURNEY_STATS),
+    getSetting(c.env.DB, 'spaceApplications', DEFAULT_SPACE_APPLICATIONS),
+    getSetting(c.env.DB, 'infrastructureUnits', DEFAULT_INFRASTRUCTURE_UNITS),
     getSetting(c.env.DB, 'notifications', DEFAULT_NOTIFICATION_SETTINGS),
   ])
 
-  return c.json({ contact, content, journey, notifications })
+  return c.json({ contact, content, journey, spaceApplications, infrastructureUnits, notifications })
 })
 
 // Cloudinary signed direct-upload endpoints
@@ -841,5 +855,199 @@ adminRoutes.delete('/subcategories/:id', async (c) => {
     }
   }
 
+  return c.json({ ok: true })
+})
+
+// Projects CRUD (images)
+adminRoutes.get('/projects', async (c) => {
+  const result = await c.env.DB.prepare(
+    'SELECT * FROM projects ORDER BY sort_order ASC, id DESC',
+  ).all<ProjectRow>()
+  return c.json({ projects: (result.results ?? []).map(formatProject) })
+})
+
+adminRoutes.post('/projects', async (c) => {
+  const rawBody = await c.req.json().catch(() => null)
+  const parsed = projectSchema.safeParse(rawBody)
+  if (!parsed.success) {
+    return c.json({ error: 'Invalid project data', details: parsed.error.flatten().fieldErrors }, 400)
+  }
+  const input = parsed.data
+  const created = await c.env.DB.prepare(
+    `INSERT INTO projects (title, image_url, image_public_id, sort_order)
+     VALUES (?1, ?2, ?3, ?4)
+     RETURNING *`,
+  )
+    .bind(input.title, input.image, input.imagePublicId, input.sortOrder)
+    .first<ProjectRow>()
+
+  return c.json({ project: created ? formatProject(created) : null }, 201)
+})
+
+adminRoutes.patch('/projects/:id', async (c) => {
+  const idParam = Number(c.req.param('id'))
+  if (!Number.isInteger(idParam) || idParam <= 0) {
+    return c.json({ error: 'Invalid project id' }, 400)
+  }
+  const rawBody = await c.req.json().catch(() => null)
+  const parsed = updateProjectSchema.safeParse(rawBody)
+  if (!parsed.success) {
+    return c.json({ error: 'Invalid project update', details: parsed.error.flatten().fieldErrors }, 400)
+  }
+  const existing = await c.env.DB.prepare('SELECT * FROM projects WHERE id = ?1').bind(idParam).first<ProjectRow>()
+  if (!existing) {
+    return c.json({ error: 'Project not found' }, 404)
+  }
+  const input = parsed.data
+  const nextPublicId = input.imagePublicId !== undefined ? input.imagePublicId : existing.image_public_id
+  const updated = await c.env.DB.prepare(
+    `UPDATE projects SET
+      title = ?1,
+      image_url = ?2,
+      image_public_id = ?3,
+      sort_order = ?4,
+      updated_at = datetime('now')
+     WHERE id = ?5
+     RETURNING *`,
+  )
+    .bind(
+      input.title ?? existing.title,
+      input.image ?? existing.image_url,
+      nextPublicId,
+      input.sortOrder ?? existing.sort_order,
+      idParam,
+    )
+    .first<ProjectRow>()
+
+  if (existing.image_public_id && nextPublicId !== existing.image_public_id) {
+    try {
+      await destroyCloudinaryAsset(c.env, existing.image_public_id, 'image')
+    } catch (error) {
+      console.warn('Could not destroy old project image:', error)
+    }
+  }
+  return c.json({ project: updated ? formatProject(updated) : null })
+})
+
+adminRoutes.delete('/projects/:id', async (c) => {
+  const idParam = Number(c.req.param('id'))
+  if (!Number.isInteger(idParam) || idParam <= 0) {
+    return c.json({ error: 'Invalid project id' }, 400)
+  }
+  const existing = await c.env.DB.prepare('SELECT id, image_public_id FROM projects WHERE id = ?1')
+    .bind(idParam)
+    .first<{ id: number; image_public_id: string | null }>()
+  if (!existing) {
+    return c.json({ error: 'Project not found' }, 404)
+  }
+  await c.env.DB.prepare('DELETE FROM projects WHERE id = ?1').bind(idParam).run()
+  if (existing.image_public_id) {
+    try {
+      await destroyCloudinaryAsset(c.env, existing.image_public_id, 'image')
+    } catch (error) {
+      console.warn('Could not destroy project image:', error)
+    }
+  }
+  return c.json({ ok: true })
+})
+
+// Blogs CRUD
+adminRoutes.get('/blogs', async (c) => {
+  const result = await c.env.DB.prepare(
+    'SELECT * FROM blogs ORDER BY id DESC',
+  ).all<BlogRow>()
+  return c.json({ blogs: (result.results ?? []).map(formatBlog) })
+})
+
+adminRoutes.post('/blogs', async (c) => {
+  const rawBody = await c.req.json().catch(() => null)
+  const parsed = blogSchema.safeParse(rawBody)
+  if (!parsed.success) {
+    return c.json({ error: 'Invalid blog data', details: parsed.error.flatten().fieldErrors }, 400)
+  }
+  const input = parsed.data
+  const baseSlug = slugify(input.slug || input.title)
+  const existingSlug = await c.env.DB.prepare('SELECT id FROM blogs WHERE slug = ?1')
+    .bind(baseSlug)
+    .first<{ id: number }>()
+  const slug = existingSlug ? `${baseSlug}-${Date.now().toString(36)}` : baseSlug
+
+  const created = await c.env.DB.prepare(
+    `INSERT INTO blogs (slug, title, description, image_url, image_public_id, status)
+     VALUES (?1, ?2, ?3, ?4, ?5, ?6)
+     RETURNING *`,
+  )
+    .bind(slug, input.title, input.description, input.image, input.imagePublicId, input.status)
+    .first<BlogRow>()
+
+  return c.json({ blog: created ? formatBlog(created) : null }, 201)
+})
+
+adminRoutes.patch('/blogs/:id', async (c) => {
+  const idParam = Number(c.req.param('id'))
+  if (!Number.isInteger(idParam) || idParam <= 0) {
+    return c.json({ error: 'Invalid blog id' }, 400)
+  }
+  const rawBody = await c.req.json().catch(() => null)
+  const parsed = updateBlogSchema.safeParse(rawBody)
+  if (!parsed.success) {
+    return c.json({ error: 'Invalid blog update', details: parsed.error.flatten().fieldErrors }, 400)
+  }
+  const existing = await c.env.DB.prepare('SELECT * FROM blogs WHERE id = ?1').bind(idParam).first<BlogRow>()
+  if (!existing) {
+    return c.json({ error: 'Blog post not found' }, 404)
+  }
+  const input = parsed.data
+  const nextPublicId = input.imagePublicId !== undefined ? input.imagePublicId : existing.image_public_id
+  const updated = await c.env.DB.prepare(
+    `UPDATE blogs SET
+      title = ?1,
+      description = ?2,
+      image_url = ?3,
+      image_public_id = ?4,
+      status = ?5,
+      updated_at = datetime('now')
+     WHERE id = ?6
+     RETURNING *`,
+  )
+    .bind(
+      input.title ?? existing.title,
+      input.description ?? existing.description,
+      input.image ?? existing.image_url,
+      nextPublicId,
+      input.status ?? existing.status,
+      idParam,
+    )
+    .first<BlogRow>()
+
+  if (existing.image_public_id && nextPublicId !== existing.image_public_id) {
+    try {
+      await destroyCloudinaryAsset(c.env, existing.image_public_id, 'image')
+    } catch (error) {
+      console.warn('Could not destroy old blog image:', error)
+    }
+  }
+  return c.json({ blog: updated ? formatBlog(updated) : null })
+})
+
+adminRoutes.delete('/blogs/:id', async (c) => {
+  const idParam = Number(c.req.param('id'))
+  if (!Number.isInteger(idParam) || idParam <= 0) {
+    return c.json({ error: 'Invalid blog id' }, 400)
+  }
+  const existing = await c.env.DB.prepare('SELECT id, image_public_id FROM blogs WHERE id = ?1')
+    .bind(idParam)
+    .first<{ id: number; image_public_id: string | null }>()
+  if (!existing) {
+    return c.json({ error: 'Blog post not found' }, 404)
+  }
+  await c.env.DB.prepare('DELETE FROM blogs WHERE id = ?1').bind(idParam).run()
+  if (existing.image_public_id) {
+    try {
+      await destroyCloudinaryAsset(c.env, existing.image_public_id, 'image')
+    } catch (error) {
+      console.warn('Could not destroy blog image:', error)
+    }
+  }
   return c.json({ ok: true })
 })

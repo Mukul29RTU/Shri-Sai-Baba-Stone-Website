@@ -38,15 +38,16 @@ export function AboutContent({ compact = false }) {
   )
 }
 
-export function InfrastructureContent({ compact = false }) {
+export function InfrastructureContent({ compact = false, units }) {
+  const list = Array.isArray(units) && units.length > 0 ? units : infrastructureUnits
   return (
     <section className={`infrastructure-section ${compact ? 'infrastructure-home-section' : 'infrastructure-page-section'}`} id="infrastructure">
       <div className="infrastructure-inner">
         <div className="infrastructure-heading"><div><p className="eyebrow"><span /> OUR INFRASTRUCTURE</p><h2>Built for precision. <em>Powered by people.</em></h2></div></div>
         <div className="infrastructure-grid">
-          {infrastructureUnits.map((unit) => (
-            <article className="infrastructure-card" key={unit.name}>
-              <div className="infrastructure-image-wrap"><img src={unit.image} alt={unit.imageAlt} loading="lazy" /></div>
+          {list.map((unit, index) => (
+            <article className="infrastructure-card" key={`${unit.name}-${index}`}>
+              <div className="infrastructure-image-wrap"><img src={optimizeCloudinaryUrl(unit.image, 900)} alt={unit.imageAlt || unit.name} loading="lazy" /></div>
               {!compact && <div className="infrastructure-card-copy"><h3>{unit.name}</h3><p>{unit.detail}</p></div>}
             </article>
           ))}
@@ -84,7 +85,7 @@ export function TeamContent() {
           {members.map((member) => (
             <article className="team-card" key={member.id ?? member.name}>
               <img src={member.image} alt={`Portrait for ${member.name}`} loading="lazy" />
-              <div className="team-card-copy"><h3>{member.name}</h3><p className="team-designation">{member.designation || 'Team member'}</p><p>Email: {member.email || 'Not provided'}</p><p>Contact: {member.contact || 'Not provided'}</p></div>
+              <div className="team-card-copy"><h3>{member.name}</h3><p className="team-designation">{member.designation || 'Team member'}</p></div>
             </article>
           ))}
         </div>

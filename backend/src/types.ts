@@ -192,3 +192,41 @@ export interface NotificationSettings {
   product: boolean
   weekly: boolean
 }
+
+export interface SpaceApplicationItem {
+  title: string
+  detail: string
+  image: string
+  imagePublicId?: string | null
+  imageAlt?: string
+}
+
+export interface InfrastructureUnitItem {
+  name: string
+  detail: string
+  image: string
+  imagePublicId?: string | null
+  imageAlt?: string
+}
+
+export interface ProjectRow {
+  id: number
+  title: string
+  image_url: string
+  image_public_id: string | null
+  sort_order: number
+  created_at: string
+  updated_at: string
+}
+
+export interface BlogRow {
+  id: number
+  slug: string
+  title: string
+  description: string
+  image_url: string
+  image_public_id: string | null
+  status: 'Published' | 'Draft'
+  created_at: string
+  updated_at: string
+}

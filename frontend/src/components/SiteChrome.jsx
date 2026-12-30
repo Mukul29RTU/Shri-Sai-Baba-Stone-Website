@@ -38,6 +38,8 @@ export function SiteHeader({ mainCategories = defaultMainCategories, menuOpen, s
             <a className="nav-company-link" href="/about-us" onClick={(event) => navigatePage(event, 'about')}>Company</a>
             <div className="company-dropdown"><a href="/about-us" onClick={(event) => navigatePage(event, 'about')}>About Us</a><a href="/our-team" onClick={(event) => navigatePage(event, 'team')}>Our Team</a><a href="/infrastructure" onClick={(event) => navigatePage(event, 'infrastructure')}>Infrastructure</a></div>
           </div>
+          <a href="/projects" onClick={(event) => navigatePage(event, 'projects')}>Projects</a>
+          <a href="/blog" onClick={(event) => navigatePage(event, 'blog')}>Blog</a>
           <a href="/contact-us" onClick={(event) => navigatePage(event, 'contact')}>Contact Us</a>
           <a className="nav-contact" href="#enquire" onClick={(event) => { event.preventDefault(); closeMenu(); openEnquiry() }}>Start an enquiry <ArrowIcon /></a>
         </nav>
@@ -53,7 +55,7 @@ export function SiteFooter({ siteSettings, mainCategories = defaultMainCategorie
         <div className="footer-main">
           <div className="footer-location-group"><div className="footer-locations">{siteSettings.locations.map((location) => <div className="footer-location-card" key={location.type}><span className="location-type">{location.type}</span><h3>{location.name}</h3><p>{location.address}</p><a href={location.mapUrl} target="_blank" rel="noreferrer">VIEW ON GOOGLE MAPS ↗</a></div>)}</div></div>
           <div className="footer-column"><span className="footer-column-heading">OUR PRODUCTS</span>{mainCategories.map((cat) => <a key={cat.id ?? cat.name} href="/#collections" onClick={(event) => openCategoryFromNavigation ? openCategoryFromNavigation(event, cat) : navigatePage(event, 'home', 'collections')}>{cat.name}</a>)}</div>
-          <div className="footer-column"><span className="footer-column-heading">QUICK LINKS</span><a href="/" onClick={(event) => navigatePage(event, 'home')}>Home</a><a href="/about-us" onClick={(event) => navigatePage(event, 'about')}>About Us</a><a href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>Collections</a><a href="/#applications" onClick={(event) => navigatePage(event, 'home', 'applications')}>Applications</a><a href="/infrastructure" onClick={(event) => navigatePage(event, 'infrastructure')}>Infrastructure</a></div>
+          <div className="footer-column"><span className="footer-column-heading">QUICK LINKS</span><a href="/" onClick={(event) => navigatePage(event, 'home')}>Home</a><a href="/about-us" onClick={(event) => navigatePage(event, 'about')}>About Us</a><a href="/projects" onClick={(event) => navigatePage(event, 'projects')}>Projects</a><a href="/blog" onClick={(event) => navigatePage(event, 'blog')}>Blog</a><a href="/infrastructure" onClick={(event) => navigatePage(event, 'infrastructure')}>Infrastructure</a></div>
           <div className="footer-column footer-contact">
             <span className="footer-column-heading">CONTACT</span>
             <a href={getTelephoneHref(siteSettings.primaryPhone)}><svg className="footer-contact-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3H5a2 2 0 0 0-2 2 16 16 0 0 0 16 16 2 2 0 0 0 2-2v-2l-5-2-2 3a13 13 0 0 1-5-5l3-2-2-5Z"/></svg><span>{siteSettings.primaryPhone}</span></a>

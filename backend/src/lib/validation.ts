@@ -148,6 +148,22 @@ const journeyStatSchema = z.object({
   detail: z.string().trim().max(100).optional().default(''),
 })
 
+const spaceApplicationSchema = z.object({
+  title: z.string().trim().min(1, 'Title is required').max(120),
+  detail: z.string().trim().max(400).optional().default(''),
+  image: imageUrlSchema.optional().default(''),
+  imagePublicId: z.string().trim().max(240).nullable().optional().default(null),
+  imageAlt: z.string().trim().max(200).optional().default(''),
+})
+
+const infrastructureUnitSchema = z.object({
+  name: z.string().trim().min(1, 'Name is required').max(120),
+  detail: z.string().trim().max(400).optional().default(''),
+  image: imageUrlSchema.optional().default(''),
+  imagePublicId: z.string().trim().max(240).nullable().optional().default(null),
+  imageAlt: z.string().trim().max(200).optional().default(''),
+})
+
 export const updateSettingsSchema = z.object({
   contact: z
     .object({
@@ -164,6 +180,8 @@ export const updateSettingsSchema = z.object({
     })
     .optional(),
   journey: z.array(journeyStatSchema).min(1).max(8).optional(),
+  spaceApplications: z.array(spaceApplicationSchema).max(20).optional(),
+  infrastructureUnits: z.array(infrastructureUnitSchema).max(20).optional(),
   notifications: z
     .object({
       inquiry: z.boolean(),
@@ -199,3 +217,23 @@ export const teamMemberSchema = z.object({
 })
 
 export const updateTeamMemberSchema = teamMemberSchema.partial()
+
+export const projectSchema = z.object({
+  title: z.string().trim().max(160).optional().default(''),
+  image: imageUrlSchema.refine((val) => val.length > 0, 'Project image is required'),
+  imagePublicId: z.string().trim().max(240).nullable().optional().default(null),
+  sortOrder: z.number().int().min(0).max(9999).optional().default(0),
+})
+
+export const updateProjectSchema = projectSchema.partial()
+
+export const blogSchema = z.object({
+  title: z.string().trim().min(2, 'Blog title is required').max(180),
+  slug: z.string().trim().max(120).optional(),
+  description: z.string().trim().min(2, 'Brief description is required').max(4000),
+  image: imageUrlSchema.optional().default(''),
+  imagePublicId: z.string().trim().max(240).nullable().optional().default(null),
+  status: z.enum(['Published', 'Draft']).optional().default('Published'),
+})
+
+export const updateBlogSchema = blogSchema.partial()

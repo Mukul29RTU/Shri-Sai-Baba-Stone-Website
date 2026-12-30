@@ -8,24 +8,36 @@ import {
   authLogout,
   authMe,
   authSignup,
+  createAdminBlog,
   createAdminCategory,
   createAdminProduct,
+  createAdminProject,
   createAdminSubcategory,
+  createAdminTeamMember,
+  deleteAdminBlog,
   deleteAdminCategory,
   deleteAdminInquiry,
   deleteAdminProduct,
+  deleteAdminProject,
   deleteAdminSubcategory,
+  deleteAdminTeamMember,
+  getAdminBlogs,
   getAdminCategories,
   getAdminInquiries,
   getAdminOverview,
   getAdminProducts,
+  getAdminProjects,
   getAdminSettings,
   getAdminSubcategories,
+  getAdminTeam,
+  updateAdminBlog,
   updateAdminCategory,
   updateAdminInquiry,
   updateAdminProduct,
+  updateAdminProject,
   updateAdminSettings,
   updateAdminSubcategory,
+  updateAdminTeamMember,
 } from '../services/api.js'
 import { readSiteSettings, SITE_SETTINGS_STORAGE_KEY } from '../siteSettings.js'
 
@@ -67,6 +79,11 @@ export default function AdminPortal() {
   const [products, setProducts] = useState([])
   const [mainCategories, setMainCategories] = useState([])
   const [subcategories, setSubcategories] = useState([])
+  const [projects, setProjects] = useState([])
+  const [blogs, setBlogs] = useState([])
+  const [teamMembers, setTeamMembers] = useState([])
+  const [spaceApplications, setSpaceApplications] = useState([])
+  const [infrastructureUnits, setInfrastructureUnits] = useState([])
   const [search, setSearch] = useState('')
   const [statusFilter, setStatusFilter] = useState('All inquiries')
   const [productModal, setProductModal] = useState(false)
@@ -88,12 +105,25 @@ export default function AdminPortal() {
 
   const loadWorkspace = useCallback(async (days = 30) => {
     try {
-      const [overviewRes, inquiriesRes, productsRes, categoriesRes, subcategoriesRes, settingsRes] = await Promise.all([
+      const [
+        overviewRes,
+        inquiriesRes,
+        productsRes,
+        categoriesRes,
+        subcategoriesRes,
+        projectsRes,
+        blogsRes,
+        teamRes,
+        settingsRes,
+      ] = await Promise.all([
         getAdminOverview(days),
         getAdminInquiries(),
         getAdminProducts(),
         getAdminCategories(),
         getAdminSubcategories(),
+        getAdminProjects(),
+        getAdminBlogs(),
+        getAdminTeam(),
         getAdminSettings(),
       ])
       setOverview(overviewRes)
@@ -101,6 +131,9 @@ export default function AdminPortal() {
       setProducts(productsRes?.products ?? [])
       setMainCategories(categoriesRes?.categories ?? [])
       setSubcategories(subcategoriesRes?.subcategories ?? [])
+      setProjects(projectsRes?.projects ?? [])
+      setBlogs(blogsRes?.blogs ?? [])
+      setTeamMembers(teamRes?.members ?? [])
       if (settingsRes?.contact) {
         setSiteSettings(settingsRes.contact)
         try {
@@ -111,6 +144,8 @@ export default function AdminPortal() {
       }
       if (settingsRes?.content) setContent(settingsRes.content)
       if (Array.isArray(settingsRes?.journey) && settingsRes.journey.length > 0) setJourney(settingsRes.journey)
+      if (Array.isArray(settingsRes?.spaceApplications)) setSpaceApplications(settingsRes.spaceApplications)
+      if (Array.isArray(settingsRes?.infrastructureUnits)) setInfrastructureUnits(settingsRes.infrastructureUnits)
       if (settingsRes?.notifications) setNotifications(settingsRes.notifications)
       setOfflineNotice('')
     } catch (error) {
@@ -357,6 +392,89 @@ export default function AdminPortal() {
     }
   }
 
+  async function saveSpaceAndInfra() {
+    setSavingContent(true)
+    try {
+      const res = await updateAdminSettings({ spaceApplications, infrastructureUnits })
+      if (Array.isArray(res?.spaceApplications)) setSpaceApplications(res.spaceApplications)
+      if (Array.isArray(res?.infrastructureUnits)) setInfrastructureUnits(res.infrastructureUnits)
+      setToast('Space & Infrastructure sections saved')
+    } catch (error) {
+      setToast(error.message || 'Could not save sections')
+    } finally {
+      setSavingContent(false)
+    }
+  }
+
+  async function saveProject(payload, projectId) {
+    if (projectId) {
+      const res = await updateAdminProject(projectId, payload)
+      if (res?.project) setProjects((items) => items.map((item) => (item.id === projectId ? res.project : item)))
+      setToast('Project image updated')
+    } else {
+      const res = await createAdminProject(payload)
+      if (res?.project) setProjects((items) => [res.project, ...items])
+      setToast('Project image added')
+    }
+  }
+
+  async function handleDeleteProject(project) {
+    if (!window.confirm('Delete this project image?')) return
+    try {
+      await deleteAdminProject(project.id)
+      setProjects((items) => items.filter((item) => item.id !== project.id))
+      setToast('Project image deleted')
+    } catch (error) {
+      setToast(error.message || 'Could not delete project image')
+    }
+  }
+
+  async function saveBlog(payload, blogId) {
+    if (blogId) {
+      const res = await updateAdminBlog(blogId, payload)
+      if (res?.blog) setBlogs((items) => items.map((item) => (item.id === blogId ? res.blog : item)))
+      setToast('Blog post updated')
+    } else {
+      const res = await createAdminBlog(payload)
+      if (res?.blog) setBlogs((items) => [res.blog, ...items])
+      setToast('Blog post created')
+    }
+  }
+
+  async function handleDeleteBlog(post) {
+    if (!window.confirm(`Delete "${post.title}"?`)) return
+    try {
+      await deleteAdminBlog(post.id)
+      setBlogs((items) => items.filter((item) => item.id !== post.id))
+      setToast('Blog post deleted')
+    } catch (error) {
+      setToast(error.message || 'Could not delete blog post')
+    }
+  }
+
+  async function saveTeamMember(payload, memberId) {
+    if (memberId) {
+      const res = await updateAdminTeamMember(memberId, payload)
+      if (res?.member) setTeamMembers((items) => items.map((item) => (item.id === memberId ? res.member : item)))
+      setToast('Team member updated')
+    } else {
+      const res = await createAdminTeamMember(payload)
+      if (res?.member) setTeamMembers((items) => [...items, res.member])
+      setToast('Team member added')
+    }
+  }
+
+  async function handleDeleteTeamMember(member) {
+    if (!window.confirm(`Delete "${member.name}" from team?`)) return
+    try {
+      await deleteAdminTeamMember(member.id)
+      setTeamMembers((items) => items.filter((item) => item.id !== member.id))
+      setToast('Team member deleted')
+    } catch (error) {
+      setToast(error.message || 'Could not delete team member')
+    }
+  }
+
   async function saveSiteSettings() {
     if (!siteSettings.locations.every((location) => /^https?:\/\//i.test(location.mapUrl.trim()))) {
       setToast('Map links must start with http:// or https://')
@@ -413,7 +531,30 @@ export default function AdminPortal() {
       {page === 'overview' && <OverviewPage user={user} overview={overview} inquiries={inquiries} products={products} activityDays={activityDays} onActivityDaysChange={setActivityDays} onNavigate={navigate} onStatusChange={setInquiryStatus} />}
       {page === 'inquiries' && <InquiriesPage inquiries={visibleInquiries} search={search} onSearch={setSearch} statusFilter={statusFilter} onFilter={setStatusFilter} onStatusChange={setInquiryStatus} onDelete={handleDeleteInquiry} />}
       {page === 'products' && <ProductsPage products={products} mainCategories={mainCategories} subcategories={subcategories} onAdd={openAddProductModal} onEdit={openEditProductModal} onToggle={toggleProduct} onDelete={handleDeleteProduct} onSaveCategory={saveCategory} onDeleteCategory={handleDeleteCategory} onSaveSubcategory={saveSubcategory} onDeleteSubcategory={handleDeleteSubcategory} />}
-      {page === 'content' && <ContentPage content={content} onChange={setContent} journey={journey} onJourneyChange={setJourney} onSave={saveContent} saving={savingContent} />}
+      {page === 'content' && (
+        <ContentPage
+          content={content}
+          onChange={setContent}
+          journey={journey}
+          onJourneyChange={setJourney}
+          spaceApplications={spaceApplications}
+          onSpaceChange={setSpaceApplications}
+          infrastructureUnits={infrastructureUnits}
+          onInfraChange={setInfrastructureUnits}
+          projects={projects}
+          onSaveProject={saveProject}
+          onDeleteProject={handleDeleteProject}
+          blogs={blogs}
+          onSaveBlog={saveBlog}
+          onDeleteBlog={handleDeleteBlog}
+          teamMembers={teamMembers}
+          onSaveTeamMember={saveTeamMember}
+          onDeleteTeamMember={handleDeleteTeamMember}
+          onSave={saveContent}
+          onSaveSpaceAndInfra={saveSpaceAndInfra}
+          saving={savingContent}
+        />
+      )}
       {page === 'settings' && <SettingsPage user={user} siteSettings={siteSettings} notifications={notifications} onNotificationsChange={setNotifications} onSiteSettingsChange={setSiteSettings} onSaveSiteSettings={saveSiteSettings} onSaveNotifications={saveNotifications} saving={savingSettings} onToast={setToast} />}
     </AdminShell>
   )

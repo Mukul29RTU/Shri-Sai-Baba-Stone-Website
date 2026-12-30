@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { defaultMainCategories, defaultSubcategories, stoneApplications } from '../data/siteData.js'
+import { defaultMainCategories, defaultSubcategories, stoneApplications as fallbackStoneApplications } from '../data/siteData.js'
 import { optimizeCloudinaryUrl } from '../services/api.js'
 import { ArrowIcon } from './Icons.jsx'
 import { AboutContent, InfrastructureContent } from './SharedSections.jsx'
@@ -12,6 +12,8 @@ export function HomePage({
   products = [],
   heroContent,
   journeyStats,
+  spaceApplications,
+  infrastructureUnits,
   activeFilter,
   setActiveFilter,
   openCategory,
@@ -183,11 +185,16 @@ export function HomePage({
       <section className="craft-section stone-grain" id="applications">
         <div className="craft-top"><div><p className="eyebrow"><span /> STONE FOR YOUR SPACE </p><h2>A natural fit for <em>every space.</em></h2></div></div>
         <div className="stone-use-grid">
-          {stoneApplications.map((application) => <article className="stone-use-card" key={application.title}><div className="stone-use-image-wrap"><img src={application.image} alt={application.imageAlt} loading="lazy" /></div><div className="stone-use-copy"><h3>{application.title}</h3><p>{application.detail}</p></div></article>)}
+          {(Array.isArray(spaceApplications) && spaceApplications.length > 0 ? spaceApplications : fallbackStoneApplications).map((application, index) => (
+            <article className="stone-use-card" key={`${application.title}-${index}`}>
+              <div className="stone-use-image-wrap"><img src={optimizeCloudinaryUrl(application.image, 900)} alt={application.imageAlt || application.title} loading="lazy" /></div>
+              <div className="stone-use-copy"><h3>{application.title}</h3><p>{application.detail}</p></div>
+            </article>
+          ))}
         </div>
       </section>
 
-      <InfrastructureContent compact />
+      <InfrastructureContent compact units={infrastructureUnits} />
 
       <section className="stats-section" id="testimonials">
         <div className="stats-inner">

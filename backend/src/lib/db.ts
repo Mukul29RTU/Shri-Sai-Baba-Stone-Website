@@ -1,12 +1,16 @@
 import type {
+  BlogRow,
   ContactSettings,
   ContentSettings,
+  InfrastructureUnitItem,
   InquiryRow,
   JourneyStat,
   MainCategoryRow,
   NotificationSettings,
   ProductDetailsBundle,
   ProductRow,
+  ProjectRow,
+  SpaceApplicationItem,
   SpecItem,
   SubcategoryRow,
   TeamMemberRow,
@@ -50,6 +54,42 @@ export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {
   product: false,
   weekly: true,
 }
+
+export const DEFAULT_SPACE_APPLICATIONS: SpaceApplicationItem[] = [
+  {
+    title: 'Stone for Outdoor Spaces',
+    detail: 'For pathways, courtyards, facades and landscape elements built to weather naturally.',
+    image: '/images/carved-sandstone-courtyard.jpg',
+    imageAlt: 'Sandstone courtyard and outdoor architectural pathway',
+  },
+  {
+    title: 'Stone for Indoor Spaces',
+    detail: 'For flooring, feature walls and carved architectural accents that bring warmth inside.',
+    image: '/images/carved-stone-ceiling.jpg',
+    imageAlt: 'Carved sandstone interior ceiling and wall detailing',
+  },
+]
+
+export const DEFAULT_INFRASTRUCTURE_UNITS: InfrastructureUnitItem[] = [
+  {
+    name: 'Stone Processing & Cutting Unit',
+    detail: 'Equipped for gangsaw cutting, calibration, edge finishing, and custom sizing.',
+    image: '/images/sandstone-palace.jpg',
+    imageAlt: 'Stone processing and cutting infrastructure',
+  },
+  {
+    name: 'CNC & Hand Carving Workshop',
+    detail: 'Dedicated bays for precision CNC carving alongside master stone artisans.',
+    image: '/images/carved-archway.jpg',
+    imageAlt: 'CNC and hand carving stone workshop',
+  },
+  {
+    name: 'Dispatch & Quality Yard',
+    detail: 'Organized inspection, crating, and dispatch yard for domestic and export orders.',
+    image: '/images/red-stone-waterfront.jpg',
+    imageAlt: 'Stone quality inspection and dispatch yard',
+  },
+]
 
 export function slugify(text: string): string {
   return text
@@ -237,6 +277,32 @@ export function formatTeamMember(row: TeamMemberRow) {
     image: row.image_url,
     imagePublicId: row.image_public_id,
     sortOrder: row.sort_order,
+  }
+}
+
+export function formatProject(row: ProjectRow) {
+  return {
+    id: row.id,
+    title: row.title,
+    image: row.image_url,
+    imagePublicId: row.image_public_id,
+    sortOrder: row.sort_order,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
+  }
+}
+
+export function formatBlog(row: BlogRow) {
+  return {
+    id: row.id,
+    slug: row.slug,
+    title: row.title,
+    description: row.description,
+    image: row.image_url,
+    imagePublicId: row.image_public_id,
+    status: row.status,
+    createdAt: row.created_at,
+    updatedAt: row.updated_at,
   }
 }
 

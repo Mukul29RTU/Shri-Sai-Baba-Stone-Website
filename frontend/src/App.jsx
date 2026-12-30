@@ -6,8 +6,8 @@ import { EnquiryForm } from './components/Enquiry.jsx'
 import { HomePage } from './components/HomePage.jsx'
 import { Announcement, SiteFooter, SiteHeader } from './components/SiteChrome.jsx'
 import { defaultMainCategories, defaultSubcategories } from './data/siteData.js'
-import { AboutPage, ContactPage, InfrastructurePage, TeamPage } from './pages/PublicPages.jsx'
-import { getPublicCatalog, getPublicSite, optimizeCloudinaryUrl, recordVisit, submitInquiry } from './services/api.js'
+import { AboutPage, BlogPage, ContactPage, InfrastructurePage, ProjectsPage, TeamPage } from './pages/PublicPages.jsx'
+import { getPublicBlogs, getPublicCatalog, getPublicProjects, getPublicSite, optimizeCloudinaryUrl, recordVisit, submitInquiry } from './services/api.js'
 import { readSiteSettings, SITE_SETTINGS_STORAGE_KEY } from './siteSettings.js'
 
 const DEFAULT_HERO_CONTENT = {
@@ -29,6 +29,8 @@ function getPageFromPath(pathname) {
   if (path === '/our-team') return 'team'
   if (path === '/contact-us') return 'contact'
   if (path === '/infrastructure') return 'infrastructure'
+  if (path === '/projects') return 'projects'
+  if (path === '/blog') return 'blog'
   return 'home'
 }
 
@@ -36,6 +38,10 @@ function WebsiteApp() {
   const [siteSettings, setSiteSettings] = useState(readSiteSettings)
   const [heroContent, setHeroContent] = useState(DEFAULT_HERO_CONTENT)
   const [journeyStats, setJourneyStats] = useState(DEFAULT_JOURNEY_STATS)
+  const [spaceApplications, setSpaceApplications] = useState(null)
+  const [infrastructureUnits, setInfrastructureUnits] = useState(null)
+  const [projects, setProjects] = useState([])
+  const [blogs, setBlogs] = useState([])
   const [mainCategories, setMainCategories] = useState(defaultMainCategories)
   const [subcategories, setSubcategories] = useState(defaultSubcategories)
   const [products, setProducts] = useState([])
@@ -82,8 +88,22 @@ function WebsiteApp() {
         if (Array.isArray(site.journey) && site.journey.length > 0) {
           setJourneyStats(site.journey)
         }
+        if (Array.isArray(site.spaceApplications) && site.spaceApplications.length > 0) {
+          setSpaceApplications(site.spaceApplications)
+        }
+        if (Array.isArray(site.infrastructureUnits) && site.infrastructureUnits.length > 0) {
+          setInfrastructureUnits(site.infrastructureUnits)
+        }
       } catch {
         // Keep local defaults when API is unavailable
+      }
+
+      try {
+        const [projRes, blogRes] = await Promise.all([getPublicProjects(), getPublicBlogs()])
+        if (active && Array.isArray(projRes?.projects)) setProjects(projRes.projects)
+        if (active && Array.isArray(blogRes?.blogs)) setBlogs(blogRes.blogs)
+      } catch {
+        // Keep empty defaults when API is unavailable
       }
 
       try {
@@ -237,9 +257,11 @@ function WebsiteApp() {
         {page === 'about' ? <AboutPage />
           : page === 'team' ? <TeamPage />
           : page === 'contact' ? <ContactPage onSubmit={handleEnquirySubmit} selectedInterest={selectedInterest} onInterestChange={setSelectedInterest} selectedProductName={selectedProductName} onProductNameChange={setSelectedProductName} formMessage={formMessage} submitting={enquirySubmitting} siteSettings={siteSettings} />
-          : page === 'infrastructure' ? <InfrastructurePage />
+          : page === 'infrastructure' ? <InfrastructurePage units={infrastructureUnits} />
+          : page === 'projects' ? <ProjectsPage projects={projects} setZoomImage={setZoomImage} />
+          : page === 'blog' ? <BlogPage blogs={blogs} setZoomImage={setZoomImage} />
           : selectedCategory ? <CataloguePage selectedCategory={selectedCategory} subcategories={subcategories} products={products} activeSubcategoryName={activeSubcategoryName} setActiveSubcategoryName={setActiveSubcategoryName} setZoomImage={setZoomImage} onBack={() => { setSelectedCategory(null); setZoomImage(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }} onEnquiry={selectCollectionForEnquiry} />
-          : <HomePage mainCategories={mainCategories} subcategories={subcategories} products={products} heroContent={heroContent} journeyStats={journeyStats} activeFilter={activeFilter} setActiveFilter={setActiveFilter} openCategory={openCategory} navigatePage={navigatePage} />}
+          : <HomePage mainCategories={mainCategories} subcategories={subcategories} products={products} heroContent={heroContent} journeyStats={journeyStats} spaceApplications={spaceApplications} infrastructureUnits={infrastructureUnits} activeFilter={activeFilter} setActiveFilter={setActiveFilter} openCategory={openCategory} navigatePage={navigatePage} />}
       </main>
       <SiteFooter siteSettings={siteSettings} mainCategories={mainCategories} navigatePage={navigatePage} openCategoryFromNavigation={openCategoryFromNavigation} openEnquiry={() => setEnquiryOpen(true)} />
 

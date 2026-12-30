@@ -2,9 +2,13 @@ import { Hono } from 'hono'
 import {
   DEFAULT_CONTACT_SETTINGS,
   DEFAULT_CONTENT_SETTINGS,
+  DEFAULT_INFRASTRUCTURE_UNITS,
   DEFAULT_JOURNEY_STATS,
+  DEFAULT_SPACE_APPLICATIONS,
+  formatBlog,
   formatMainCategory,
   formatProduct,
+  formatProject,
   formatSubcategory,
   formatTeamMember,
   generateInquiryCode,
@@ -12,22 +16,26 @@ import {
   todayIsoDate,
 } from '../lib/db.js'
 import { createInquirySchema } from '../lib/validation.js'
-import type { AppEnv, MainCategoryRow, ProductRow, SubcategoryRow, TeamMemberRow } from '../types.js'
+import type { AppEnv, BlogRow, MainCategoryRow, ProductRow, ProjectRow, SubcategoryRow, TeamMemberRow } from '../types.js'
 
 export const publicRoutes = new Hono<AppEnv>()
 
-// Public site settings (contact info, locations, hero content, journey stats)
+// Public site settings (contact info, locations, hero content, journey stats, space & infrastructure)
 publicRoutes.get('/site', async (c) => {
-  const [contact, content, journey] = await Promise.all([
+  const [contact, content, journey, spaceApplications, infrastructureUnits] = await Promise.all([
     getSetting(c.env.DB, 'contact', DEFAULT_CONTACT_SETTINGS),
     getSetting(c.env.DB, 'content', DEFAULT_CONTENT_SETTINGS),
     getSetting(c.env.DB, 'journey', DEFAULT_JOURNEY_STATS),
+    getSetting(c.env.DB, 'spaceApplications', DEFAULT_SPACE_APPLICATIONS),
+    getSetting(c.env.DB, 'infrastructureUnits', DEFAULT_INFRASTRUCTURE_UNITS),
   ])
 
   return c.json({
     ...contact,
     content,
     journey,
+    spaceApplications,
+    infrastructureUnits,
   })
 })
 
@@ -111,6 +119,24 @@ publicRoutes.get('/team', async (c) => {
   ).all<TeamMemberRow>()
 
   return c.json({ members: (result.results ?? []).map(formatTeamMember) })
+})
+
+// Projects gallery for /projects
+publicRoutes.get('/projects', async (c) => {
+  const result = await c.env.DB.prepare(
+    'SELECT * FROM projects ORDER BY sort_order ASC, id DESC',
+  ).all<ProjectRow>()
+
+  return c.json({ projects: (result.results ?? []).map(formatProject) })
+})
+
+// Published blogs for /blog
+publicRoutes.get('/blogs', async (c) => {
+  const result = await c.env.DB.prepare(
+    `SELECT * FROM blogs WHERE status = 'Published' ORDER BY id DESC`,
+  ).all<BlogRow>()
+
+  return c.json({ blogs: (result.results ?? []).map(formatBlog) })
 })
 
 // Public enquiry submission

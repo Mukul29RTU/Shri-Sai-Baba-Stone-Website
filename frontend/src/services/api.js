@@ -87,6 +87,14 @@ export function getPublicTeam() {
   return apiRequest('/team')
 }
 
+export function getPublicProjects() {
+  return apiRequest('/projects')
+}
+
+export function getPublicBlogs() {
+  return apiRequest('/blogs')
+}
+
 export function submitInquiry(payload) {
   return apiRequest('/inquiries', { method: 'POST', body: payload })
 }
@@ -187,6 +195,54 @@ export function updateAdminSubcategory(id, payload) {
 
 export function deleteAdminSubcategory(id) {
   return apiRequest(`/admin/subcategories/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+export function getAdminProjects() {
+  return apiRequest('/admin/projects')
+}
+
+export function createAdminProject(payload) {
+  return apiRequest('/admin/projects', { method: 'POST', body: payload })
+}
+
+export function updateAdminProject(id, payload) {
+  return apiRequest(`/admin/projects/${encodeURIComponent(id)}`, { method: 'PATCH', body: payload })
+}
+
+export function deleteAdminProject(id) {
+  return apiRequest(`/admin/projects/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+export function getAdminBlogs() {
+  return apiRequest('/admin/blogs')
+}
+
+export function createAdminBlog(payload) {
+  return apiRequest('/admin/blogs', { method: 'POST', body: payload })
+}
+
+export function updateAdminBlog(id, payload) {
+  return apiRequest(`/admin/blogs/${encodeURIComponent(id)}`, { method: 'PATCH', body: payload })
+}
+
+export function deleteAdminBlog(id) {
+  return apiRequest(`/admin/blogs/${encodeURIComponent(id)}`, { method: 'DELETE' })
+}
+
+export function getAdminTeam() {
+  return apiRequest('/admin/team')
+}
+
+export function createAdminTeamMember(payload) {
+  return apiRequest('/admin/team', { method: 'POST', body: payload })
+}
+
+export function updateAdminTeamMember(id, payload) {
+  return apiRequest(`/admin/team/${encodeURIComponent(id)}`, { method: 'PATCH', body: payload })
+}
+
+export function deleteAdminTeamMember(id) {
+  return apiRequest(`/admin/team/${encodeURIComponent(id)}`, { method: 'DELETE' })
 }
 
 export function getAdminSettings() {
