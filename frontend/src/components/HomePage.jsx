@@ -19,6 +19,8 @@ export function HomePage({
   openCategory,
   navigatePage,
 }) {
+
+  const [compact, setCompact] = useState(true)
   const [showAllCollections, setShowAllCollections] = useState(false)
   const stats = Array.isArray(journeyStats) && journeyStats.length > 0 ? journeyStats : [
     { value: '15', suffix: '+', label: 'Years of experience', detail: 'Established in 2010' },
@@ -193,7 +195,7 @@ export function HomePage({
         </div>
       </section>
 
-      <InfrastructureContent compact units={infrastructureUnits} />
+      <InfrastructureContent compact={true} units={infrastructureUnits}/>
 
       <section className="stats-section" id="testimonials">
         <div className="stats-inner">

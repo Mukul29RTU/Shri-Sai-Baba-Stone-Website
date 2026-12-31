@@ -257,7 +257,7 @@ function WebsiteApp() {
         {page === 'about' ? <AboutPage />
           : page === 'team' ? <TeamPage />
           : page === 'contact' ? <ContactPage onSubmit={handleEnquirySubmit} selectedInterest={selectedInterest} onInterestChange={setSelectedInterest} selectedProductName={selectedProductName} onProductNameChange={setSelectedProductName} formMessage={formMessage} submitting={enquirySubmitting} siteSettings={siteSettings} />
-          : page === 'infrastructure' ? <InfrastructurePage units={infrastructureUnits} />
+          : page === 'infrastructure' ? <InfrastructurePage units={infrastructureUnits} compact={false} />
           : page === 'projects' ? <ProjectsPage projects={projects} setZoomImage={setZoomImage} />
           : page === 'blog' ? <BlogPage blogs={blogs} setZoomImage={setZoomImage} />
           : selectedCategory ? <CataloguePage selectedCategory={selectedCategory} subcategories={subcategories} products={products} activeSubcategoryName={activeSubcategoryName} setActiveSubcategoryName={setActiveSubcategoryName} setZoomImage={setZoomImage} onBack={() => { setSelectedCategory(null); setZoomImage(null); window.scrollTo({ top: 0, behavior: 'smooth' }) }} onEnquiry={selectCollectionForEnquiry} />

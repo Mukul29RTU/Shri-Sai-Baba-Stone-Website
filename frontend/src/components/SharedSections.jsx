@@ -45,7 +45,7 @@ export function InfrastructureContent({ compact = false, units }) {
       <div className="infrastructure-inner">
         <div className="infrastructure-heading"><div><p className="eyebrow"><span /> OUR INFRASTRUCTURE</p><h2>Built for precision. <em>Powered by people.</em></h2></div></div>
         <div className="infrastructure-grid">
-          {list.map((unit, index) => (
+          {(compact ? list.slice(0, 4) : list).map((unit, index) => (
             <article className="infrastructure-card" key={`${unit.name}-${index}`}>
               <div className="infrastructure-image-wrap"><img src={optimizeCloudinaryUrl(unit.image, 900)} alt={unit.imageAlt || unit.name} loading="lazy" /></div>
               {!compact && <div className="infrastructure-card-copy"><h3>{unit.name}</h3><p>{unit.detail}</p></div>}
