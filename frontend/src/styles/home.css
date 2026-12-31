@@ -211,6 +211,7 @@
 }
 
 .collection-card-copy p {
+  text-transform: capitalize;
   max-width: 240px;
   margin: 0;
   color: var(--muted);
@@ -459,5 +460,5 @@
 
 .stone-use-copy h3 { margin: 0 0 7px; font-size: 23px; }
 
-.stone-use-copy p { margin: 0; font-size: 13px; line-height: 1.65; }
+.stone-use-copy p {text-transform: capitalize; margin: 0; font-size: 13px; line-height: 1.65; }
 
