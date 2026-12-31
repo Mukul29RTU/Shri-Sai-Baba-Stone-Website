@@ -423,7 +423,7 @@ export function TeamManager({ members = [], onSaveMember, onDeleteMember }) {
         {members.map((member) => (
           <article className="admin-product-card" key={member.id}>
             <div className="admin-product-image" style={{ cursor: 'pointer' }} onClick={() => openModal(member)}>
-              <img src={optimizeCloudinaryUrl(member.image || '/images/sandstone-palace.jpg', 700)} alt={member.name} />
+              <img src={optimizeCloudinaryUrl(member.image || '/images/user.jfif', 700)} alt={member.name} />
               <button type="button" aria-label={`Delete ${member.name}`} onClick={(e) => { e.stopPropagation(); onDeleteMember(member) }}>×</button>
             </div>
             <div className="admin-product-body">
