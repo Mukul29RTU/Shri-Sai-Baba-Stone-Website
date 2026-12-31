@@ -84,7 +84,7 @@ export function TeamContent() {
         <div className="team-grid">
           {members.map((member) => (
             <article className="team-card" key={member.id ?? member.name}>
-              <img src={member.image} alt={`Portrait for ${member.name}`} loading="lazy" />
+              <img src={member.image ? member.image : '/images/user.jfif'} alt={`Portrait for ${member.name}`} loading="lazy" />
               <div className="team-card-copy"><h3>{member.name}</h3><p className="team-designation">{member.designation || 'Team member'}</p></div>
             </article>
           ))}
