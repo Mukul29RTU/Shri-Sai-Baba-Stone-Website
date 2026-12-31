@@ -45,7 +45,7 @@
 
 .craft-gallery-grid article>button {width:100%;display:block}
 
-.craft-gallery-grid img {display:block;width:100%;height:230px;object-fit:cover}
+.craft-gallery-grid img {display:block;width:100%;height:230px;object-fit:contain}
 
 .craft-gallery-grid h3 {font-family:'Cormorant Garamond',serif;font-size:24px;margin:14px 0 5px}
 
