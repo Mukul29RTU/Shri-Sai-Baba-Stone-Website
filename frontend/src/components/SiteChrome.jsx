@@ -41,7 +41,7 @@ export function SiteHeader({ mainCategories = defaultMainCategories, menuOpen, s
           <a href="/projects" onClick={(event) => navigatePage(event, 'projects')}>Projects</a>
           <a href="/blog" onClick={(event) => navigatePage(event, 'blog')}>Blog</a>
           <a href="/contact-us" onClick={(event) => navigatePage(event, 'contact')}>Contact Us</a>
-          <a className="nav-contact" href="#enquire" onClick={(event) => { event.preventDefault(); closeMenu(); openEnquiry() }}>Start an enquiry <ArrowIcon /></a>
+          <a className="nav-contact" href="#enquire" onClick={(event) => { event.preventDefault(); closeMenu(); openEnquiry() }}>Enquiry <ArrowIcon /></a>
         </nav>
       </div>
     </header>
