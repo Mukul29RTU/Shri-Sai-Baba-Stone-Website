@@ -151,10 +151,10 @@ export const cncStoneDesigns = [
 ]
 
 export const teamMembers = [
-  { name: 'Team Member 1', designation: 'Designation to be added', email: 'Email to be added', contact: 'Contact to be added', image: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=700&q=85', id: 4},
-  { name: 'Team Member 2', designation: 'Designation to be added', email: 'Email to be added', contact: 'Contact to be added', image: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=700&q=85', id:2},
-  { name: 'Team Member 3', designation: 'Designation to be added', email: 'Email to be added', contact: 'Contact to be added', image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=700&q=85', id: 1 },
-  { name: 'Team Member 4', designation: 'Designation to be added', email: 'Email to be added', contact: 'Contact to be added', image: 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=700&q=85', id:3 },
+  { name: 'Team Member 1', designation: 'Designation to be added', email: 'Email to be added', contact: 'Contact to be added', image: '/images/user.jfif', id: 4},
+  { name: 'Team Member 2', designation: 'Designation to be added', email: 'Email to be added', contact: 'Contact to be added', image: '/images/user.jfif', id:2},
+  { name: 'Team Member 3', designation: 'Designation to be added', email: 'Email to be added', contact: 'Contact to be added', image: '/images/user.jfif', id: 1 },
+  { name: 'Team Member 4', designation: 'Designation to be added', email: 'Email to be added', contact: 'Contact to be added', image: '/images/user.jfif', id:3 },
 ]
 
 export const craftGalleries = {
