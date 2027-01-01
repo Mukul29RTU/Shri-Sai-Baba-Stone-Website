@@ -465,7 +465,8 @@ export function TeamManager({ members = [], onSaveMember, onDeleteMember }) {
                 </label>
                 <label>
                   Position
-                  <input required value={sort_order} placeholder="e.g. 1" onChange={(e) => setSort_order(parseInt(e.target.value) || 1)} />
+                  <input required value={sort_order} placeholder="e.g. 1" onChange={(e) => setSort_order(parseInt(e.target.value))} />
+                  
                 </label>
               </div>
               <ImageUploadField
