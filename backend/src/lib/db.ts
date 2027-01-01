@@ -266,16 +266,14 @@ export function formatInquiry(row: InquiryRow) {
   }
 }
 
-export function formatTeamMember(row: TeamMemberRow, includeSortOrder = true) {
+export function formatTeamMember(row: TeamMemberRow) {
   return {
     id: row.id,
     name: row.name,
     designation: row.designation,
-    email: row.email,
-    contact: row.contact,
     image: row.image_url,
     imagePublicId: row.image_public_id,
-    ...(includeSortOrder ? { sortOrder: row.sort_order } : {}),
+    sortOrder: row.sort_order,
   }
 }
 

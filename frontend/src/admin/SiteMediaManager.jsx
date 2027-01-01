@@ -381,7 +381,7 @@ export function TeamManager({ members = [], onSaveMember, onDeleteMember }) {
   function openModal(item = null) {
     setName(item?.name || '')
     setDesignation(item?.designation || '')
-    setSortOrder(item?.sortOrder ?? 0)
+    setSortOrder(item?.sortOrder ?? item?.sort_order ?? 0)
     setImage(item?.image || '')
     setImagePublicId(item?.imagePublicId ?? null)
     setError('')
@@ -431,7 +431,7 @@ export function TeamManager({ members = [], onSaveMember, onDeleteMember }) {
             <div className="admin-product-body">
               <span className="admin-product-category">{member.designation || 'Team member'}</span>
               <h2>{member.name}</h2>
-              <p>Position: {member.sortOrder}</p>
+              <p>Position: {member.sortOrder ?? member.sort_order ?? 0}</p>
               <div className="admin-product-meta">
                 <span>Team</span>
                 <div className="admin-product-actions">

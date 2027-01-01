@@ -63,7 +63,9 @@ const DEFAULT_NOTIFICATIONS = { inquiry: true, product: false, weekly: true }
 
 function sortTeamMembers(members) {
   return [...members].sort((first, second) =>
-    (first.sortOrder ?? 0) - (second.sortOrder ?? 0) || first.id - second.id,
+    (Number(first.sortOrder ?? first.sort_order) || 0) -
+      (Number(second.sortOrder ?? second.sort_order) || 0) ||
+      Number(first.id) - Number(second.id),
   )
 }
 
@@ -139,7 +141,7 @@ export default function AdminPortal() {
       setSubcategories(subcategoriesRes?.subcategories ?? [])
       setProjects(projectsRes?.projects ?? [])
       setBlogs(blogsRes?.blogs ?? [])
-      setTeamMembers(teamRes?.members ?? [])
+      setTeamMembers(sortTeamMembers(teamRes?.members ?? []))
       if (settingsRes?.contact) {
         setSiteSettings(settingsRes.contact)
         try {

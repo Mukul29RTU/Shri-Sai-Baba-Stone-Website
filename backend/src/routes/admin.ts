@@ -519,11 +519,11 @@ adminRoutes.post('/team', async (c) => {
 
   const input = parsed.data
   const created = await c.env.DB.prepare(
-    `INSERT INTO team_members (name, designation, email, contact, image_url, image_public_id, sort_order)
-     VALUES (?1, ?2, ?3, ?4, ?5, ?6, ?7)
+    `INSERT INTO team_members (name, designation, image_url, image_public_id, sort_order)
+     VALUES (?1, ?2, ?3, ?4, ?5)
      RETURNING *`,
   )
-    .bind(input.name, input.designation, input.email, input.contact, input.image, input.imagePublicId, input.sortOrder)
+    .bind(input.name, input.designation, input.image, input.imagePublicId, input.sortOrder)
     .first<TeamMemberRow>()
 
   return c.json({ member: created ? formatTeamMember(created) : null }, 201)
@@ -553,20 +553,16 @@ adminRoutes.patch('/team/:id', async (c) => {
     `UPDATE team_members SET
       name = ?1,
       designation = ?2,
-      email = ?3,
-      contact = ?4,
-      image_url = ?5,
-      image_public_id = ?6,
-      sort_order = ?7,
+      image_url = ?3,
+      image_public_id = ?4,
+      sort_order = ?5,
       updated_at = datetime('now')
-     WHERE id = ?8
+     WHERE id = ?6
      RETURNING *`,
   )
     .bind(
       input.name ?? existing.name,
       input.designation ?? existing.designation,
-      input.email ?? existing.email,
-      input.contact ?? existing.contact,
       input.image ?? existing.image_url,
       input.imagePublicId !== undefined ? input.imagePublicId : existing.image_public_id,
       input.sortOrder ?? existing.sort_order,

@@ -168,8 +168,8 @@ INSERT OR IGNORE INTO products (
   8
 );
 
-INSERT OR IGNORE INTO team_members (name, designation, email, contact, image_url, sort_order) VALUES
-('Team Member 1', 'Designation to be added', '', '', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=700&q=85', 1),
-('Team Member 2', 'Designation to be added', '', '', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=700&q=85', 2),
-('Team Member 3', 'Designation to be added', '', '', 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=700&q=85', 3),
-('Team Member 4', 'Designation to be added', '', '', 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=700&q=85', 4);
+INSERT OR IGNORE INTO team_members (name, designation, image_url, sort_order) VALUES
+('Team Member 1', 'Designation to be added', 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=700&q=85', 1),
+('Team Member 2', 'Designation to be added', 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=700&q=85', 2),
+('Team Member 3', 'Designation to be added', 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?w=700&q=85', 3),
+('Team Member 4', 'Designation to be added', 'https://images.unsplash.com/photo-1531123897727-8f129e1688ce?w=700&q=85', 4);

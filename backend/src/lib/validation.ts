@@ -209,8 +209,6 @@ export const mediaDeleteSchema = z.object({
 export const teamMemberSchema = z.object({
   name: z.string().trim().min(2).max(100),
   designation: z.string().trim().max(120).optional().default(''),
-  email: z.string().trim().email().max(160).optional().or(z.literal('')).default(''),
-  contact: z.string().trim().max(40).optional().default(''),
   image: imageUrlSchema.optional().default(''),
   imagePublicId: z.string().trim().max(240).nullable().optional().default(null),
   sortOrder: z.number().int().min(0).max(9999).optional().default(0),

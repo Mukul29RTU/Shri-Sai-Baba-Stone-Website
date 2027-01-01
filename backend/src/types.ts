@@ -152,8 +152,6 @@ export interface TeamMemberRow {
   id: number
   name: string
   designation: string
-  email: string
-  contact: string
   image_url: string
   image_public_id: string | null
   sort_order: number

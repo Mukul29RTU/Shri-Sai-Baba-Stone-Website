@@ -65,14 +65,17 @@ export function TeamContent() {
     getPublicTeam()
       .then((data) => {
         if (active && Array.isArray(data?.members) && data.members.length > 0) {
-           const sortedMembers = [...data.members]
-          .sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0))
-          .map((member) => ({
-            ...member,
-            image: optimizeCloudinaryUrl(member.image, 700),
-          }));
-          console.log('Sorted Members:', sortedMembers); // Debugging line
-         setMembers(sortedMembers);
+          const sortedMembers = [...data.members]
+            .sort((first, second) =>
+              (Number(first.sortOrder ?? first.sort_order) || 0) -
+                (Number(second.sortOrder ?? second.sort_order) || 0) ||
+              (Number(first.id) || 0) - (Number(second.id) || 0),
+            )
+            .map((member) => ({
+              ...member,
+              image: optimizeCloudinaryUrl(member.image, 700),
+            }))
+          setMembers(sortedMembers)
         }
       })
       .catch(() => {})

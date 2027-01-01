@@ -118,7 +118,7 @@ publicRoutes.get('/team', async (c) => {
     'SELECT * FROM team_members ORDER BY sort_order ASC, id ASC',
   ).all<TeamMemberRow>()
 
-  return c.json({ members: (result.results ?? []).map((member) => formatTeamMember(member, false)) })
+  return c.json({ members: (result.results ?? []).map((member) => formatTeamMember(member)) })
 })
 
 // Projects gallery for /projects
