@@ -75,6 +75,8 @@ export function TeamContent() {
               ...member,
               image: optimizeCloudinaryUrl(member.image, 700),
             }))
+
+            console.log('Sorted Members:', sortedMembers) // Debugging line to check the sorted members
           setMembers(sortedMembers)
         }
       })
