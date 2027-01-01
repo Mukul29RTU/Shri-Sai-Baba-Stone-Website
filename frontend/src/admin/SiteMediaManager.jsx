@@ -465,7 +465,16 @@ export function TeamManager({ members = [], onSaveMember, onDeleteMember }) {
                 </label>
                 <label>
                   Position
-                  <input required value={sort_order} placeholder="e.g. 1" onChange={(e) => setSort_order(parseInt(e.target.value))} />
+                 <input
+  type="number"
+  required
+  value={sort_order}
+  placeholder="e.g. 1"
+  onChange={(e) => {
+    const val = e.target.value;
+    setSort_order(val === "" ? "" : parseInt(val, 10));
+  }}
+/>
                   
                 </label>
               </div>
