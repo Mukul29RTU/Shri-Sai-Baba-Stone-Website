@@ -61,6 +61,12 @@ const DEFAULT_JOURNEY = [
 
 const DEFAULT_NOTIFICATIONS = { inquiry: true, product: false, weekly: true }
 
+function sortTeamMembers(members) {
+  return [...members].sort((first, second) =>
+    (first.sortOrder ?? 0) - (second.sortOrder ?? 0) || first.id - second.id,
+  )
+}
+
 export default function AdminPortal() {
   const [user, setUser] = useState(null)
   const [authChecking, setAuthChecking] = useState(true)
@@ -455,11 +461,11 @@ export default function AdminPortal() {
   async function saveTeamMember(payload, memberId) {
     if (memberId) {
       const res = await updateAdminTeamMember(memberId, payload)
-      if (res?.member) setTeamMembers((items) => items.map((item) => (item.id === memberId ? res.member : item)))
+      if (res?.member) setTeamMembers((items) => sortTeamMembers(items.map((item) => (item.id === memberId ? res.member : item))))
       setToast('Team member updated')
     } else {
       const res = await createAdminTeamMember(payload)
-      if (res?.member) setTeamMembers((items) => [...items, res.member])
+      if (res?.member) setTeamMembers((items) => sortTeamMembers([...items, res.member]))
       setToast('Team member added')
     }
   }

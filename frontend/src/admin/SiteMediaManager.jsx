@@ -372,7 +372,7 @@ export function TeamManager({ members = [], onSaveMember, onDeleteMember }) {
   const [modal, setModal] = useState(null)
   const [name, setName] = useState('')
   const [designation, setDesignation] = useState('')
-  const [sort_order, setSort_order] = useState("")
+  const [sortOrder, setSortOrder] = useState('')
   const [image, setImage] = useState('')
   const [imagePublicId, setImagePublicId] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -381,7 +381,7 @@ export function TeamManager({ members = [], onSaveMember, onDeleteMember }) {
   function openModal(item = null) {
     setName(item?.name || '')
     setDesignation(item?.designation || '')
-    setSort_order(item?.sortOrder ?? "")
+    setSortOrder(item?.sortOrder ?? 0)
     setImage(item?.image || '')
     setImagePublicId(item?.imagePublicId ?? null)
     setError('')
@@ -398,7 +398,7 @@ export function TeamManager({ members = [], onSaveMember, onDeleteMember }) {
     setError('')
     try {
       await onSaveMember(
-        { name: name.trim(), designation: designation.trim(), sort_order: sort_order, image: image.trim(), imagePublicId },
+        { name: name.trim(), designation: designation.trim(), sortOrder: Number(sortOrder), image: image.trim(), imagePublicId },
         modal?.item?.id,
       )
       setModal(null)
@@ -431,7 +431,7 @@ export function TeamManager({ members = [], onSaveMember, onDeleteMember }) {
             <div className="admin-product-body">
               <span className="admin-product-category">{member.designation || 'Team member'}</span>
               <h2>{member.name}</h2>
-              <p>Position: {member.sort_order}</p>
+              <p>Position: {member.sortOrder}</p>
               <div className="admin-product-meta">
                 <span>Team</span>
                 <div className="admin-product-actions">
@@ -465,17 +465,16 @@ export function TeamManager({ members = [], onSaveMember, onDeleteMember }) {
                 </label>
                 <label>
                   Position
-                 <input
-  type="number"
-  required
-  value={sort_order}
-  placeholder="e.g. 1"
-  onChange={(e) => {
-    const val = e.target.value;
-    setSort_order(val === "" ? "" : parseInt(val, 10));
-  }}
-/>
-                  
+                  <input
+                    type="number"
+                    min="0"
+                    max="9999"
+                    step="1"
+                    required
+                    value={sortOrder}
+                    placeholder="e.g. 1"
+                    onChange={(e) => setSortOrder(e.target.value)}
+                  />
                 </label>
               </div>
               <ImageUploadField

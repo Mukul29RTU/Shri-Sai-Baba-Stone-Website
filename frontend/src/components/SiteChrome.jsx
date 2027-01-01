@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { defaultMainCategories } from '../data/siteData.js'
 import { getTelephoneHref } from '../siteSettings.js'
 import { ArrowIcon } from './Icons.jsx'
@@ -23,19 +24,27 @@ export function Announcement({ siteSettings }) {
 }
 
 export function SiteHeader({ mainCategories = defaultMainCategories, menuOpen, setMenuOpen, productMenuDismissed, setProductMenuDismissed, navigatePage, openCategoryFromNavigation, closeMenu, openEnquiry }) {
+  const [expandedMobileMenus, setExpandedMobileMenus] = useState({})
+
+  function toggleMobileSubmenu(name) {
+    setExpandedMobileMenus((menus) => ({ ...menus, [name]: !menus[name] }))
+  }
+
   return (
     <header className="site-header">
       <div className="header-inner">
         <BrandMark onClick={(event) => navigatePage(event, 'home')} />
-        <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} onClick={() => { setProductMenuDismissed(false); setMenuOpen(!menuOpen) }}><span /><span /></button>
+        <button className="menu-toggle" type="button" aria-label={menuOpen ? 'Close navigation menu' : 'Open navigation menu'} aria-expanded={menuOpen} onClick={() => { setProductMenuDismissed(false); setExpandedMobileMenus({}); setMenuOpen(!menuOpen) }}><span /><span /></button>
         <nav className={menuOpen ? 'main-nav is-open' : 'main-nav'} aria-label="Main navigation">
           <a href="/" onClick={(event) => navigatePage(event, 'home')}>Home</a>
-          <div className={productMenuDismissed ? 'nav-products is-dismissed' : 'nav-products'} onMouseEnter={() => setProductMenuDismissed(false)} onFocusCapture={() => setProductMenuDismissed(false)}>
+          <div className={`nav-products${productMenuDismissed ? ' is-dismissed' : ''}${expandedMobileMenus.products ? ' is-expanded' : ''}`} onMouseEnter={() => setProductMenuDismissed(false)} onFocusCapture={() => setProductMenuDismissed(false)}>
             <a className="nav-products-link" href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>Products</a>
+            <button className="nav-submenu-toggle" type="button" aria-label={`${expandedMobileMenus.products ? 'Collapse' : 'Expand'} Products submenu`} aria-expanded={Boolean(expandedMobileMenus.products)} onClick={() => toggleMobileSubmenu('products')}><span aria-hidden="true">⌄</span></button>
             <div className="product-dropdown">{mainCategories.map((cat) => <a href="/#collections" key={cat.id ?? cat.name} onClick={(event) => openCategoryFromNavigation(event, cat)}>{cat.name}</a>)}</div>
           </div>
-          <div className={productMenuDismissed ? 'nav-company is-dismissed' : 'nav-company'} onMouseEnter={() => setProductMenuDismissed(false)} onFocusCapture={() => setProductMenuDismissed(false)}>
+          <div className={`nav-company${productMenuDismissed ? ' is-dismissed' : ''}${expandedMobileMenus.company ? ' is-expanded' : ''}`} onMouseEnter={() => setProductMenuDismissed(false)} onFocusCapture={() => setProductMenuDismissed(false)}>
             <a className="nav-company-link" href="/about-us" onClick={(event) => navigatePage(event, 'about')}>Company</a>
+            <button className="nav-submenu-toggle" type="button" aria-label={`${expandedMobileMenus.company ? 'Collapse' : 'Expand'} Company submenu`} aria-expanded={Boolean(expandedMobileMenus.company)} onClick={() => toggleMobileSubmenu('company')}><span aria-hidden="true">⌄</span></button>
             <div className="company-dropdown"><a href="/about-us" onClick={(event) => navigatePage(event, 'about')}>About Us</a><a href="/our-team" onClick={(event) => navigatePage(event, 'team')}>Our Team</a><a href="/infrastructure" onClick={(event) => navigatePage(event, 'infrastructure')}>Infrastructure</a></div>
           </div>
           <a href="/projects" onClick={(event) => navigatePage(event, 'projects')}>Projects</a>

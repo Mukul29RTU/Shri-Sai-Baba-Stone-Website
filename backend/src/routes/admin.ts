@@ -507,7 +507,7 @@ adminRoutes.get('/team', async (c) => {
   const result = await c.env.DB.prepare(
     'SELECT * FROM team_members ORDER BY sort_order ASC, id ASC',
   ).all<TeamMemberRow>()
-  return c.json({ members: (result.results ?? []).map(formatTeamMember) })
+  return c.json({ members: (result.results ?? []).map((member) => formatTeamMember(member)) })
 })
 
 adminRoutes.post('/team', async (c) => {

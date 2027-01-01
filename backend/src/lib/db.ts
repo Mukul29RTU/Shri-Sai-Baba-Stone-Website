@@ -266,7 +266,7 @@ export function formatInquiry(row: InquiryRow) {
   }
 }
 
-export function formatTeamMember(row: TeamMemberRow) {
+export function formatTeamMember(row: TeamMemberRow, includeSortOrder = true) {
   return {
     id: row.id,
     name: row.name,
@@ -275,7 +275,7 @@ export function formatTeamMember(row: TeamMemberRow) {
     contact: row.contact,
     image: row.image_url,
     imagePublicId: row.image_public_id,
-    sortOrder: row.sort_order,
+    ...(includeSortOrder ? { sortOrder: row.sort_order } : {}),
   }
 }
 

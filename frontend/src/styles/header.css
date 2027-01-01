@@ -103,6 +103,10 @@
   transition: color 180ms ease;
 }
 
+.nav-submenu-toggle {
+  display: none;
+}
+
 .nav-products-link:hover,
 .nav-products:focus-within .nav-products-link,
 .nav-company-link:hover,
