@@ -372,7 +372,7 @@ export function TeamManager({ members = [], onSaveMember, onDeleteMember }) {
   const [modal, setModal] = useState(null)
   const [name, setName] = useState('')
   const [designation, setDesignation] = useState('')
-  const [sort_order, setSort_order] = useState(1)
+  const [sort_order, setSort_order] = useState("")
   const [image, setImage] = useState('')
   const [imagePublicId, setImagePublicId] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -381,7 +381,7 @@ export function TeamManager({ members = [], onSaveMember, onDeleteMember }) {
   function openModal(item = null) {
     setName(item?.name || '')
     setDesignation(item?.designation || '')
-    setSort_order(item?.sortOrder ?? 1)
+    setSort_order(item?.sortOrder ?? "")
     setImage(item?.image || '')
     setImagePublicId(item?.imagePublicId ?? null)
     setError('')
