@@ -141,7 +141,7 @@ export function HomePage({
                   }}
                 >
                   <img src={item.image} alt={item.imageAlt} loading="lazy" />
-                  <span className="card-arrow"><ArrowIcon diagonal /></span>
+                  {/* <span className="card-arrow"><ArrowIcon diagonal /></span> */}
                 </a>
                 <div className="collection-card-copy">
                   <div>
