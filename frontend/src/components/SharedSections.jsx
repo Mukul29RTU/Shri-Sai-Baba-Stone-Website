@@ -60,31 +60,48 @@ export function InfrastructureContent({ compact = false, units }) {
 export function TeamContent() {
   const [members, setMembers] = useState(fallbackTeamMembers)
 
-  useEffect(() => {
-    let active = true
-    getPublicTeam()
-      .then((data) => {
-        if (active && Array.isArray(data?.members) && data.members.length > 0) {
-          const sortedMembers = [...data.members]
-            .sort((first, second) =>
-              (Number(first.sortOrder ?? first.sort_order) || 0) -
-                (Number(second.sortOrder ?? second.sort_order) || 0) ||
-              (Number(first.id) || 0) - (Number(second.id) || 0),
-            )
-            .map((member) => ({
-              ...member,
-              image: optimizeCloudinaryUrl(member.image, 700),
-            }))
+useEffect(() => {
+  let active = true;
 
-            console.log('Sorted Members:', sortedMembers);
-          setMembers(sortedMembers);
-        }
-      })
-      .catch(() => {})
-    return () => {
-      active = false
-    }
-  }, [])
+  getPublicTeam()
+    .then((data) => {
+      if (active && Array.isArray(data?.members) && data.members.length > 0) {
+        const getOrder = (item) => {
+          const raw = item.sortOrder ?? item.sort_order;
+          const parsed = Number(raw);
+          return raw !== null && raw !== undefined && raw !== '' && Number.isFinite(parsed)
+            ? parsed
+            : Infinity; // Puts items without a sort_order at the end
+        };
+
+        const sortedMembers = [...data.members]
+          .sort((first, second) => {
+            const orderDiff = getOrder(first) - getOrder(second);
+            if (orderDiff !== 0) return orderDiff;
+
+            // Safely compares both numeric IDs (1, 2, 10) and string IDs (UUIDs)
+            return String(first.id ?? first._id ?? '').localeCompare(
+              String(second.id ?? second._id ?? ''),
+              undefined,
+              { numeric: true }
+            );
+          })
+          .map((member) => ({
+            ...member,
+            image: optimizeCloudinaryUrl(member.image, 700),
+          }));
+
+        console.log('Sorted Members:', sortedMembers);
+        setMembers(sortedMembers);
+      }
+    })
+    .catch(() => {});
+
+  return () => {
+    active = false;
+  };
+}, []);
+
 
   return (
     <section className="infrastructure-section team-section" id="our-team">
