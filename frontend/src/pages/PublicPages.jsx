@@ -16,7 +16,7 @@ export function AboutPage() {
 export function TeamPage() {
   return (
     <>
-      <PageHeading variant="team" eyebrow="OUR TEAM" title={<>The people behind<br /><em>our craft.</em></>} description="Meet the team supporting our stone craftsmanship, manufacturing and project work." />
+      <PageHeading variant="team" eyebrow="OUR TEAM" title={<>The people behind<br /><em>our craft.</em></>} description="Meet the team supporting our dholpur stone craftsmanship, manufacturing, operations and project work." />
       <TeamContent />
     </>
   )
