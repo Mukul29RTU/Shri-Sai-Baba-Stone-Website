@@ -431,6 +431,7 @@ export function TeamManager({ members = [], onSaveMember, onDeleteMember }) {
             <div className="admin-product-body">
               <span className="admin-product-category">{member.designation || 'Team member'}</span>
               <h2>{member.name}</h2>
+              <h3>Position: {member.sort_order}</h3>
               <div className="admin-product-meta">
                 <span>Team</span>
                 <div className="admin-product-actions">
