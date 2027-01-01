@@ -118,6 +118,11 @@
     font-size: 13px;
   }
 
+  .main-nav > a[href="/contact-us"] {
+    margin-bottom: 12px;
+  }
+
+
 .nav-products,
 .nav-company {
     display: grid;
@@ -194,6 +199,10 @@
 
 .main-nav > .nav-contact {
     border: 0;
+    display: block;
+    text-align: center;
+    width : 60%;
+    margin: auto;
   }
 
 .hero-section {
