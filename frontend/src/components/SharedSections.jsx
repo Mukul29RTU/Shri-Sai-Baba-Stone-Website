@@ -91,7 +91,6 @@ useEffect(() => {
             image: optimizeCloudinaryUrl(member.image, 700),
           }));
 
-        console.log('Sorted Members:', sortedMembers);
         setMembers(sortedMembers);
       }
     })

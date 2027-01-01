@@ -169,5 +169,4 @@ INSERT OR IGNORE INTO products (
 );
 
 INSERT OR IGNORE INTO team_members (name, designation, image_url, sort_order) VALUES
-('Murari Lal Garg', 'Managing Director', 'https://www.magnific.com/free-photos-vectors/user-profile', 1),
-
+('Murari Lal Garg', 'Managing Director', 'https://www.magnific.com/free-photos-vectors/user-profile', 1);
