@@ -66,7 +66,7 @@ export function TeamContent() {
       .then((data) => {
         if (active && Array.isArray(data?.members) && data.members.length > 0) {
            const sortedMembers = [...data.members]
-          .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0))
+          .sort((a, b) => (Number(a.id) || 0) - (Number(b.id) || 0))
           .map((member) => ({
             ...member,
             image: optimizeCloudinaryUrl(member.image, 700),
