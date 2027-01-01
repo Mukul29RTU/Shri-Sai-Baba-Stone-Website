@@ -82,7 +82,8 @@ export function TeamContent() {
       <div className="infrastructure-inner">
         <div className="infrastructure-heading"><div><p className="eyebrow"><span /> OUR TEAM</p><h2>People behind <em>the craft.</em></h2></div><p>Meet the people behind our stone craftsmanship, manufacturing and project support.</p></div>
         <div className="team-grid">
-          {members.map((member) => (
+          {[...members]
+  .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0)).map((member) => (
             <article className="team-card" key={member.id ?? member.name}>
               <img src={member.image ? member.image : '/images/user.jfif'} alt={`Portrait for ${member.name}`} loading="lazy" />
               <div className="team-card-copy"><h3>{member.name}</h3><p className="team-designation">{member.designation || 'Team member'}</p></div>
