@@ -65,10 +65,13 @@ export function TeamContent() {
     getPublicTeam()
       .then((data) => {
         if (active && Array.isArray(data?.members) && data.members.length > 0) {
-          setMembers(data.members.map((member) => ({
+           const sortedMembers = [...data.members]
+          .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0))
+          .map((member) => ({
             ...member,
             image: optimizeCloudinaryUrl(member.image, 700),
-          })))
+          }));
+         setMembers(sortedMembers);
         }
       })
       .catch(() => {})
@@ -80,10 +83,8 @@ export function TeamContent() {
   return (
     <section className="infrastructure-section team-section" id="our-team">
       <div className="infrastructure-inner">
-        <div className="infrastructure-heading"><div><p className="eyebrow"><span /> OUR TEAM</p><h2>People behind <em>the craft.</em></h2></div><p>Meet the people behind our stone craftsmanship, manufacturing and project support.</p></div>
         <div className="team-grid">
-          {[...members]
-  .sort((a, b) => (Number(a.sort_order) || 0) - (Number(b.sort_order) || 0)).map((member) => (
+          {members.map((member) => (
             <article className="team-card" key={member.id ?? member.name}>
               <img src={member.image ? member.image : '/images/user.jfif'} alt={`Portrait for ${member.name}`} loading="lazy" />
               <div className="team-card-copy"><h3>{member.name}</h3><p className="team-designation">{member.designation || 'Team member'}</p></div>
