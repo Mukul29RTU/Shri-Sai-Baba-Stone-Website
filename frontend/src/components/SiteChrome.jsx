@@ -39,12 +39,12 @@ export function SiteHeader({ mainCategories = defaultMainCategories, menuOpen, s
           <a href="/" onClick={(event) => navigatePage(event, 'home')}>Home</a>
           <div className={`nav-products${productMenuDismissed ? ' is-dismissed' : ''}${expandedMobileMenus.products ? ' is-expanded' : ''}`} onMouseEnter={() => setProductMenuDismissed(false)} onFocusCapture={() => setProductMenuDismissed(false)}>
             <a className="nav-products-link" href="/#collections" onClick={(event) => navigatePage(event, 'home', 'collections')}>Products</a>
-            <button className="nav-submenu-toggle" type="button" aria-label={`${expandedMobileMenus.products ? 'Collapse' : 'Expand'} Products submenu`} aria-expanded={Boolean(expandedMobileMenus.products)} onClick={() => toggleMobileSubmenu('products')}><span aria-hidden="true">⌄</span></button>
+            <button className="nav-submenu-toggle" type="button" aria-label={`${expandedMobileMenus.products ? 'Collapse' : 'Expand'} Products submenu`} aria-expanded={Boolean(expandedMobileMenus.products)} onClick={() => toggleMobileSubmenu('products')}><span aria-hidden="true">+</span></button>
             <div className="product-dropdown">{mainCategories.map((cat) => <a href="/#collections" key={cat.id ?? cat.name} onClick={(event) => openCategoryFromNavigation(event, cat)}>{cat.name}</a>)}</div>
           </div>
           <div className={`nav-company${productMenuDismissed ? ' is-dismissed' : ''}${expandedMobileMenus.company ? ' is-expanded' : ''}`} onMouseEnter={() => setProductMenuDismissed(false)} onFocusCapture={() => setProductMenuDismissed(false)}>
             <a className="nav-company-link" href="/about-us" onClick={(event) => navigatePage(event, 'about')}>Company</a>
-            <button className="nav-submenu-toggle" type="button" aria-label={`${expandedMobileMenus.company ? 'Collapse' : 'Expand'} Company submenu`} aria-expanded={Boolean(expandedMobileMenus.company)} onClick={() => toggleMobileSubmenu('company')}><span aria-hidden="true">⌄</span></button>
+            <button className="nav-submenu-toggle" type="button" aria-label={`${expandedMobileMenus.company ? 'Collapse' : 'Expand'} Company submenu`} aria-expanded={Boolean(expandedMobileMenus.company)} onClick={() => toggleMobileSubmenu('company')}><span aria-hidden="true">+</span></button>
             <div className="company-dropdown"><a href="/about-us" onClick={(event) => navigatePage(event, 'about')}>About Us</a><a href="/our-team" onClick={(event) => navigatePage(event, 'team')}>Our Team</a><a href="/infrastructure" onClick={(event) => navigatePage(event, 'infrastructure')}>Infrastructure</a></div>
           </div>
           <a href="/projects" onClick={(event) => navigatePage(event, 'projects')}>Projects</a>

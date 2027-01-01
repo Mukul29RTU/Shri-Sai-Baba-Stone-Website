@@ -7,7 +7,8 @@ import { AboutContent, InfrastructureContent, PageHeading, TeamContent } from '.
 export function AboutPage() {
   return (
     <>
-      <PageHeading variant="about" eyebrow="OUR STORY" title={<>Rooted in Dholpur.<br /><em>Made for lasting spaces.</em></>} description="Discover the people, craft and natural stone behind Shri Sai Baba Stone Industries." />
+      <PageHeading variant="about" eyebrow="OUR STORY" title={<>Rooted in Dholpur.<br /><em>Made for lasting spaces.</em>
+      </>} description="Discover the people, craft and natural stone behind Shri Sai Baba Stone Industries." />
       <AboutContent compact />
     </>
   )

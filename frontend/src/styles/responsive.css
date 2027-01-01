@@ -155,8 +155,14 @@
 
 .nav-products.is-expanded .nav-submenu-toggle span,
 .nav-company.is-expanded .nav-submenu-toggle span {
-    transform: rotate(180deg);
+    display: none;
   }
+
+  .nav-products.is-expanded .nav-submenu-toggle::after,
+.nav-company.is-expanded .nav-submenu-toggle::after {
+  content: "−"; /* Uses the proper math minus sign (same width as '+') */
+  line-height: 1;
+}
 
 .product-dropdown,
 .company-dropdown {
