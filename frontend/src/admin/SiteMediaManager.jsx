@@ -372,6 +372,7 @@ export function TeamManager({ members = [], onSaveMember, onDeleteMember }) {
   const [modal, setModal] = useState(null)
   const [name, setName] = useState('')
   const [designation, setDesignation] = useState('')
+  const [sort_order, setSort_order] = useState(1)
   const [image, setImage] = useState('')
   const [imagePublicId, setImagePublicId] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -380,6 +381,7 @@ export function TeamManager({ members = [], onSaveMember, onDeleteMember }) {
   function openModal(item = null) {
     setName(item?.name || '')
     setDesignation(item?.designation || '')
+    setSort_order(item?.sortOrder ?? 1)
     setImage(item?.image || '')
     setImagePublicId(item?.imagePublicId ?? null)
     setError('')
@@ -396,7 +398,7 @@ export function TeamManager({ members = [], onSaveMember, onDeleteMember }) {
     setError('')
     try {
       await onSaveMember(
-        { name: name.trim(), designation: designation.trim(), image: image.trim(), imagePublicId },
+        { name: name.trim(), designation: designation.trim(), sort_order: sort_order, image: image.trim(), imagePublicId },
         modal?.item?.id,
       )
       setModal(null)

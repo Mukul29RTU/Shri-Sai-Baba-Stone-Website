@@ -43,10 +43,9 @@ export const DEFAULT_CONTENT_SETTINGS: ContentSettings = {
 
 export const DEFAULT_JOURNEY_STATS: JourneyStat[] = [
   { value: '15', suffix: '+', label: 'Years of experience', detail: 'Established in 2010' },
-  { value: 'XX', suffix: '+', label: 'Clients served', detail: 'Across projects and locations' },
-  { value: 'XX', suffix: '%', label: 'Client satisfaction', detail: 'Replace with verified rate' },
-  { value: 'XX', suffix: '+', label: 'Production', detail: 'Add capacity and unit' },
-  { value: 'XX', suffix: '+', label: 'Skilled workforce', detail: 'Craftsmanship in every detail' },
+  { value: '250', suffix: '+', label: 'Clients served', detail: 'Across projects and locations' },
+  { value: '100', suffix: '%', label: 'Client satisfaction', detail: 'Replace with verified rate' },
+  { value: '500', suffix: '+MT', label: 'Production', detail: 'Add capacity and unit' },
 ]
 
 export const DEFAULT_NOTIFICATION_SETTINGS: NotificationSettings = {

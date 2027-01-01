@@ -20,14 +20,12 @@ export function HomePage({
   navigatePage,
 }) {
 
-  const [compact, setCompact] = useState(true)
   const [showAllCollections, setShowAllCollections] = useState(false)
   const stats = Array.isArray(journeyStats) && journeyStats.length > 0 ? journeyStats : [
     { value: '15', suffix: '+', label: 'Years of experience', detail: 'Established in 2010' },
-    { value: 'XX', suffix: '+', label: 'Clients served', detail: 'Across projects and locations' },
-    { value: 'XX', suffix: '%', label: 'Client satisfaction', detail: 'Replace with verified rate' },
-    { value: 'XX', suffix: '+', label: 'Production', detail: 'Add capacity and unit' },
-    { value: 'XX', suffix: '+', label: 'Skilled workforce', detail: 'Craftsmanship in every detail' },
+    { value: '250', suffix: '+', label: 'Clients served', detail: 'Across projects and locations' },
+    { value: '100', suffix: '%', label: 'Client satisfaction', detail: 'Replace with verified rate' },
+    { value: '500', suffix: '+MT', label: 'Production', detail: 'Add capacity and unit' },
   ]
 
   const availableFilters = useMemo(() => {
